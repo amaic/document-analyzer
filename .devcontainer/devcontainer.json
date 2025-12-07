@@ -4,10 +4,15 @@
         "dockerfile": "Dockerfile",
         "context": ".."
     },
+    "mounts": [
+        "type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock",
+        "type=bind,source=/usr/bin/docker,target=/usr/bin/docker"
+    ],
     "customizations": {
         "vscode": {
             "extensions": [
-                "ms-dotnettools.csdevkit"
+                "ms-dotnettools.csdevkit",
+                "ms-azuretools.vscode-containers"
             ]
         }
     }
