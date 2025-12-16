@@ -1,24 +1,35 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using De.Amaic.Shared.Options;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 
 // https://www.nuget.org/packages/Microsoft.Extensions.Hosting
 using var host = new HostBuilder()
     .ConfigureAppConfiguration(
         (context, appConfig) => appConfig
-        .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-        .AddEnvironmentVariables(envConfig =>
-        {
-            envConfig.Prefix = "APP_";
-        })
+        .AddJsonFile("appsettings.json", optional: true)
+        .AddEnvironmentVariables(prefix: "App_")
         .AddCommandLine(args)
     )
+    .ConfigureServices(
+        (context, services) =>
+        {
+            // https://learn.microsoft.com/en-us/dotnet/core/extensions/options
+            services.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
+
+            // https://www.nuget.org/packages/Microsoft.Extensions.Http
+            services.AddHttpClient("OpenAIClient", (services, client) =>
+            {
+                var openAIOptions = services.GetRequiredService<IOptions<OpenAIOptions>>().Value;
+
+                client.BaseAddress = new Uri(openAIOptions.BaseUrl);
+                client.DefaultRequestHeaders.Add("Authorization", $"Bearer {openAIOptions.ApiKey}");
+            });
+        }
+    )
     .Build();
-
-var configuration = host.Services.GetRequiredService<IConfiguration>();
-
-var value = configuration["APP_mauri"];
 
 host.Start();
 
