@@ -10,7 +10,7 @@
             "request": "launch",
             "preLaunchTask": "build App",
             "program": "${workspaceFolder}/App/bin/Debug/net10.0/App.dll",
-            "args": [],
+            "args": ["APP_mauri=alexander"],
             "cwd": "${workspaceFolder}",
             "stopAtEntry": false,
             "console": "integratedTerminal"
