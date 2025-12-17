@@ -1,0 +1,64 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using De.Amaic.Shared.Dtos;
+using De.Amaic.Shared.Interfaces;
+using Microsoft.Extensions.Logging;
+
+namespace De.Amaic.Shared.Services
+{
+    public class OpenAIEndpoints(
+        ILogger<OpenAIEndpoints> logger,
+        IHttpClientFactory httpClientFactory
+    ) : IOpenAIEndpoints
+    {
+        public const string Models = "/v1/models";
+
+        // public const string Completions = "/v1/completions";
+        // public const string ChatCompletions = "/v1/chat/completions";
+        // public const string Edits = "/v1/edits";
+        // public const string ImagesGenerations = "/v1/images/generations";
+        // public const string ImagesEdits = "/v1/images/edits";
+        // public const string ImagesVariations = "/v1/images/variations";
+        // public const string Embeddings = "/v1/embeddings";
+        // public const string AudioTranscriptions = "/v1/audio/transcriptions";
+        // public const string AudioTranslations = "/v1/audio/translations";
+        // public const string Files = "/v1/files";
+        // public const string FineTunes = "/v1/fine-tunes";
+        // public const string Moderations = "/v1/moderations";
+
+
+        public static readonly JsonSerializerOptions JsonSerializerOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            AllowTrailingCommas = true
+        };
+
+        public async Task<ListDto<ModelDto>?> GetModels(CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug(LogMessages.EnteringMethod, nameof(GetModels));
+
+            using var client = httpClientFactory.CreateClient(Globals.HttpClientFactory_OpenAIClient);
+
+            var response = await client.GetAsync(Models, cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var dto = await response.Content.ReadFromJsonAsync<ListDto<ModelDto>>(JsonSerializerOptions, cancellationToken);
+                if (dto != null)
+                {
+                    return dto;
+                }
+                else
+                {
+                    logger.LogError(LogMessages.DeserializingFailure, nameof(GetModels));
+                }
+            }
+            else
+            {
+                logger.LogError(LogMessages.StatusCodeFailure, (int)response.StatusCode, nameof(GetModels));
+            }
+
+            return null;
+        }
+    }
+}
