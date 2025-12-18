@@ -1,0 +1,17 @@
+<Project>
+    <PropertyGroup>
+        <Product>playground-1</Product>
+        <AssemblyTitle>trial and error</AssemblyTitle>
+        <Company>amaicde</Company>
+        <Copyright>Copyright © De.Amaic 2025</Copyright>
+
+        <MajorVersion>0</MajorVersion>
+        <MinorVersion>1</MinorVersion>
+        <PatchVersion>0</PatchVersion>
+
+        <Version>$(MajorVersion).$(MinorVersion).$(PatchVersion)</Version>
+        <AssemblyVersion>$(MajorVersion).$(MinorVersion).$(PatchVersion)</AssemblyVersion>
+        <FileVersion>$(MajorVersion).$(MinorVersion).$(PatchVersion)</FileVersion>
+
+    </PropertyGroup>
+</Project>
