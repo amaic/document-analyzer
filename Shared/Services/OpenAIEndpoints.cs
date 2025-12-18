@@ -35,7 +35,7 @@ namespace De.Amaic.Shared.Services
 
         public async Task<ListDto<ModelDto>?> GetModels(CancellationToken cancellationToken = default)
         {
-            logger.LogDebug(LogMessages.EnteringMethod, nameof(GetModels));
+            logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(GetModels));
 
             using var client = httpClientFactory.CreateClient(Globals.HttpClientFactory_OpenAIClient);
 
@@ -50,12 +50,13 @@ namespace De.Amaic.Shared.Services
                 }
                 else
                 {
-                    logger.LogError(LogMessages.DeserializingFailure, nameof(GetModels));
+                    logger.LogError(LogMessages.Error.DeserializingFailure, nameof(GetModels));
                 }
             }
             else
             {
-                logger.LogError(LogMessages.StatusCodeFailure, (int)response.StatusCode, nameof(GetModels));
+                logger.LogError(LogMessages.Error
+                .StatusCodeFailure, (int)response.StatusCode, nameof(GetModels));
             }
 
             return null;

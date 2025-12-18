@@ -1,5 +1,6 @@
 ﻿using De.Amaic.Shared;
 using De.Amaic.Shared.Options;
+using De.Amaic.Shared.Services;
 using De.Amaic.Shared.Types;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +12,9 @@ using OpenTelemetry.Resources;
 
 var appInfo = AppInfo.GetAppInfo<Program>();
 
-var otelResourceBuilder = ResourceBuilder.CreateDefault()
+var otelResourceBuilder = 
+    ResourceBuilder
+    .CreateDefault()
     .AddService(serviceName: appInfo.Name, serviceVersion: appInfo.Version);
 
 // https://www.nuget.org/packages/Microsoft.Extensions.Hosting
@@ -57,6 +60,8 @@ using var host = new HostBuilder()
             client.BaseAddress = new Uri(openAIOptions.BaseUrl);
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {openAIOptions.ApiKey}");
         });
+
+        services.AddHostedService<Worker>();
     })
     .Build();
 
