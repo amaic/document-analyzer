@@ -22,57 +22,57 @@ var sharedOtelResourceBuilder =
 
 // https://www.nuget.org/packages/Microsoft.Extensions.Hosting
 using var host = new HostBuilder()
-    .ConfigureLogging((context, loggingBuilder) =>
+    .ConfigureLogging((context, builder) =>
     {
         // https://www.nuget.org/packages/Microsoft.Extensions.Logging
-        loggingBuilder
+        builder
         .AddConsole()
         // https://www.nuget.org/packages/OpenTelemetry.Exporter.OpenTelemetryProtocol
-        .AddOpenTelemetry(otelLoggerOptions =>
+        .AddOpenTelemetry(options =>
         {
-            otelLoggerOptions
+            options
             .SetResourceBuilder(sharedOtelResourceBuilder)
             // https://www.nuget.org/packages/OpenTelemetry.Exporter.OpenTelemetryProtocol
             .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration));
         });
     })
-    .ConfigureAppConfiguration((context, configBuilder) =>
+    .ConfigureAppConfiguration((_, builder) =>
     {
         // https://www.nuget.org/packages/Microsoft.Extensions.Configuration
-        configBuilder
+        builder
         .AddJsonFile("appsettings.json", optional: true)
         .AddEnvironmentVariables(prefix: "App_")
         .AddCommandLine(args);
     })
-    .ConfigureServices((context, services) =>
+    .ConfigureServices((context, collection) =>
     {
         // https://learn.microsoft.com/en-us/dotnet/core/extensions/options
-        services.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
-        services.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
+        collection.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
+        collection.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
 
         // https://www.nuget.org/packages/Microsoft.Extensions.Http
-        services.AddHttpClient(Globals.HttpClientFactory_OpenAIClient, (services, client) =>
+        collection.AddHttpClient(Globals.HttpClientFactory_OpenAIClient, (provider, client) =>
         {
-            var openAIOptions = services.GetRequiredService<IOptions<OpenAIOptions>>().Value;
+            var openAIOptions = provider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
 
             client.BaseAddress = new Uri(openAIOptions.BaseUrl);
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {openAIOptions.ApiKey}");
         });
 
-        services
+        collection
         .AddOpenTelemetry()
         .ConfigureResource(x => x.SetResourceBuilder(sharedOtelResourceBuilder))
-        .WithTracing(tracerProviderBuilder =>
+        .WithTracing(builder =>
         {
-            tracerProviderBuilder
+            builder
             // https://www.nuget.org/packages/OpenTelemetry.Instrumentation.Http
             .AddHttpClientInstrumentation()
             // https://www.nuget.org/packages/OpenTelemetry.Exporter.OpenTelemetryProtocol
             .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration));
         })
-        .WithMetrics(meterProviderBuilder =>
+        .WithMetrics(builder =>
         {
-            meterProviderBuilder
+            builder
             // https://www.nuget.org/packages/OpenTelemetry.Instrumentation.Runtime
             .AddRuntimeInstrumentation()
             // https://www.nuget.org/packages/OpenTelemetry.Instrumentation.Http
@@ -81,11 +81,9 @@ using var host = new HostBuilder()
             .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration));
         });
 
-        services.AddHostedService<Worker>();
+        collection.AddHostedService<Worker>();
     })
     .Build();
-
-
 
 host.Start();
 
