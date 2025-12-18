@@ -59,34 +59,12 @@ namespace Tests.Services
                 }
             );
 
-            // var httpClientHandlerMock = new Mock<HttpMessageHandler>();
-            // httpClientHandlerMock.Protected()
-            //     .Setup<HttpResponseMessage>("Send", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
-            //     .Returns<HttpRequestMessage, CancellationToken>(
-            //         (r, c) => sendFunc(r, c)
-            //         );
-            // httpClientHandlerMock.Protected()
-            //     .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
-            //     .Returns<HttpRequestMessage, CancellationToken>(
-            //         (r, c) => Task.FromResult(sendFunc(r, c))
-            //         );
-
-            // var httpClient = new HttpClient(httpClientHandlerMock.Object)
-            // {
-            //     BaseAddress = new Uri("http://test")
-            // };
-
-            // var httpClientFactoryMock = new Mock<IHttpClientFactory>();
-            // httpClientFactoryMock
-            //     .Setup(x => x.CreateClient(It.Is<string>(s => s == Globals.HttpClientFactory_OpenAIClient)))
-            //     .Returns(httpClient);
-
+            // Act
             var openAIEndpoints = new OpenAIEndpoints(
                 loggerMock.Object,
                 httpClientFactoryMock.Object
             );
 
-            // Act
             var models = await openAIEndpoints.GetModels();
 
             // Assert
