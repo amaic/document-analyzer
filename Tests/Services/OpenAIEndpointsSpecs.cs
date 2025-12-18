@@ -15,50 +15,48 @@ namespace Tests.Services
             // Arrange
             var (loggerMock, logMessages) = TestHelpers.CreateLoggerMock<OpenAIEndpoints>();
 
-            static HttpResponseMessage sendMock(HttpRequestMessage request, CancellationToken cancellationToken)
-            {
-                if (request.RequestUri!.AbsoluteUri.EndsWith("/v1/models"))
-                {
-                    var jsonResponse = """
-                        {
-                        "object": "list",
-                        "data": [
-                            {
-                            "id": "model-id-0",
-                            "object": "model",
-                            "created": 1686935002,
-                            "owned_by": "organization-owner"
-                            },
-                            {
-                            "id": "model-id-1",
-                            "object": "model",
-                            "created": 1686935002,
-                            "owned_by": "organization-owner",
-                            },
-                            {
-                            "id": "model-id-2",
-                            "object": "model",
-                            "created": 1686935002,
-                            "owned_by": "openai"
-                            },
-                        ]
-                        }
-                        """;
-
-                    var responseMessage = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
-                    {
-                        Content = new StringContent(jsonResponse, Encoding.UTF8, "application/json")
-                    };
-
-                    return responseMessage;
-                }
-
-                return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
-            }
-
             var httpClientFactoryMock = TestHelpers.CreateHttpClientFactoryMock(
                 Globals.HttpClientFactory_OpenAIClient,
-                sendMock
+                (request, _) =>
+                {
+                    if (request.RequestUri!.AbsoluteUri.EndsWith("/v1/models"))
+                    {
+                        var jsonResponse = """
+                            {
+                            "object": "list",
+                            "data": [
+                                {
+                                "id": "model-id-0",
+                                "object": "model",
+                                "created": 1686935002,
+                                "owned_by": "organization-owner"
+                                },
+                                {
+                                "id": "model-id-1",
+                                "object": "model",
+                                "created": 1686935002,
+                                "owned_by": "organization-owner",
+                                },
+                                {
+                                "id": "model-id-2",
+                                "object": "model",
+                                "created": 1686935002,
+                                "owned_by": "openai"
+                                },
+                            ]
+                            }
+                            """;
+
+                        var responseMessage = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                        {
+                            Content = new StringContent(jsonResponse, Encoding.UTF8, "application/json")
+                        };
+
+                        return responseMessage;
+                    }
+
+                    return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
+                }
             );
 
             // var httpClientHandlerMock = new Mock<HttpMessageHandler>();
