@@ -2,7 +2,6 @@ using System.Text;
 using De.Amaic.Shared;
 using De.Amaic.Shared.Services;
 using FluentAssertions;
-using Microsoft.Extensions.Logging;
 using Moq;
 using Moq.Protected;
 
@@ -11,10 +10,10 @@ namespace Tests.Services
     public class OpenAIEndpointsSpecs
     {
         [Fact]
-        public async Task OpenAIEndpoints_ShouldHave_CorrectModelEndpoint()
+        public async Task GetModels_ShouldReturn_CorrectModelList()
         {
             // Arrange
-            var loggerMock = new Mock<ILogger<OpenAIEndpoints>>();
+            var (loggerMock, logMessages) = TestHelpers.CreateLoggerMock<OpenAIEndpoints>();
 
             Func<HttpRequestMessage, CancellationToken, HttpResponseMessage> sendFunc =
                 (request, cancellationToken) =>
@@ -91,7 +90,7 @@ namespace Tests.Services
             // Assert
             models.Should().NotBeNull();
             models.Object.Should().Be("list");
-            
+
             models.Data.Should().HaveCount(3);
 
             models.Data[0].Id.Should().Be("model-id-0");
