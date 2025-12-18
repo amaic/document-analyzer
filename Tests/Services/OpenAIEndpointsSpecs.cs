@@ -15,12 +15,11 @@ namespace Tests.Services
             // Arrange
             var (loggerMock, logMessages) = TestHelpers.CreateLoggerMock<OpenAIEndpoints>();
 
-            Func<HttpRequestMessage, CancellationToken, HttpResponseMessage> sendFunc =
-                (request, cancellationToken) =>
+            static HttpResponseMessage sendMock(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                if (request.RequestUri!.AbsoluteUri.EndsWith("/v1/models"))
                 {
-                    if (request.RequestUri!.AbsoluteUri.EndsWith("/v1/models"))
-                    {
-                        var jsonResponse = """
+                    var jsonResponse = """
                         {
                         "object": "list",
                         "data": [
@@ -46,38 +45,43 @@ namespace Tests.Services
                         }
                         """;
 
-                        var responseMessage = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
-                        {
-                            Content = new StringContent(jsonResponse, Encoding.UTF8, "application/json")
-                        };
+                    var responseMessage = new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                    {
+                        Content = new StringContent(jsonResponse, Encoding.UTF8, "application/json")
+                    };
 
-                        return responseMessage;
-                    }
+                    return responseMessage;
+                }
 
-                    return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
-                };
+                return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
+            }
 
-            var httpClientHandlerMock = new Mock<HttpMessageHandler>();
-            httpClientHandlerMock.Protected()
-                .Setup<HttpResponseMessage>("Send", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
-                .Returns<HttpRequestMessage, CancellationToken>(
-                    (r, c) => sendFunc(r, c)
-                    );
-            httpClientHandlerMock.Protected()
-                .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
-                .Returns<HttpRequestMessage, CancellationToken>(
-                    (r, c) => Task.FromResult(sendFunc(r, c))
-                    );
+            var httpClientFactoryMock = TestHelpers.CreateHttpClientFactoryMock(
+                Globals.HttpClientFactory_OpenAIClient,
+                sendMock
+            );
 
-            var httpClient = new HttpClient(httpClientHandlerMock.Object)
-            {
-                BaseAddress = new Uri("http://test")
-            };
+            // var httpClientHandlerMock = new Mock<HttpMessageHandler>();
+            // httpClientHandlerMock.Protected()
+            //     .Setup<HttpResponseMessage>("Send", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            //     .Returns<HttpRequestMessage, CancellationToken>(
+            //         (r, c) => sendFunc(r, c)
+            //         );
+            // httpClientHandlerMock.Protected()
+            //     .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            //     .Returns<HttpRequestMessage, CancellationToken>(
+            //         (r, c) => Task.FromResult(sendFunc(r, c))
+            //         );
 
-            var httpClientFactoryMock = new Mock<IHttpClientFactory>();
-            httpClientFactoryMock
-                .Setup(x => x.CreateClient(It.Is<string>(s => s == Globals.HttpClientFactory_OpenAIClient)))
-                .Returns(httpClient);
+            // var httpClient = new HttpClient(httpClientHandlerMock.Object)
+            // {
+            //     BaseAddress = new Uri("http://test")
+            // };
+
+            // var httpClientFactoryMock = new Mock<IHttpClientFactory>();
+            // httpClientFactoryMock
+            //     .Setup(x => x.CreateClient(It.Is<string>(s => s == Globals.HttpClientFactory_OpenAIClient)))
+            //     .Returns(httpClient);
 
             var openAIEndpoints = new OpenAIEndpoints(
                 loggerMock.Object,
