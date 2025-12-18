@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Tests.Types;
 
 namespace Tests
 {
@@ -23,13 +24,4 @@ namespace Tests
         }
     }
 
-    public class LogMessage(LogLevel logLevel, EventId eventId, object source, Exception? exception, string message)
-    {
-        public LogLevel LogLevel { get; init; } = logLevel;
-        public EventId EventId { get; init; } = eventId;
-        public object Source { get; init; } = source;
-        public Exception? Exception { get; init; } = exception;
-        public string Message { get; init; } = message;
-
-    }
 }
