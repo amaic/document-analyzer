@@ -1,7 +1,9 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using De.Amaic.Shared.Dtos;
+using De.Amaic.Shared.Extensions;
 using De.Amaic.Shared.Interfaces;
+using De.Amaic.Shared.Types;
 using Microsoft.Extensions.Logging;
 
 namespace De.Amaic.Shared.Services
@@ -33,7 +35,7 @@ namespace De.Amaic.Shared.Services
             AllowTrailingCommas = true
         };
 
-        public async Task<ListDto<ModelDto>?> GetModels(CancellationToken cancellationToken = default)
+        public async Task<Model[]?> GetModels(CancellationToken cancellationToken = default)
         {
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(GetModels));
 
@@ -46,7 +48,7 @@ namespace De.Amaic.Shared.Services
                 var dto = await response.Content.ReadFromJsonAsync<ListDto<ModelDto>>(JsonSerializerOptions, cancellationToken);
                 if (dto != null)
                 {
-                    return dto;
+                    return dto.ToArray();
                 }
                 else
                 {
@@ -55,8 +57,7 @@ namespace De.Amaic.Shared.Services
             }
             else
             {
-                logger.LogError(LogMessages.Error
-                .StatusCodeFailure, (int)response.StatusCode, nameof(GetModels));
+                logger.LogError(LogMessages.Error.StatusCodeFailure, (int)response.StatusCode, nameof(GetModels));
             }
 
             return null;

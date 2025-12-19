@@ -29,7 +29,7 @@ namespace Tests.Mappers
             var mapper = new ModelMapper();
 
             // Act
-            var result = mapper.MapModelDtoToModel(dto);
+            var result = mapper.Map(dto);
 
             // Assert
             result.Should().BeEquivalentTo(expected);

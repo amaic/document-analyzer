@@ -5,6 +5,8 @@ namespace De.Amaic.Shared
         public static class Info
         {
             public const string EnteringMethod = "Entering {MethodName}";
+            public const string WorkerStarting = "Worker starting at: {time}";
+            public const string WorkerStopping = "Worker stopping at: {time}";
         }
 
         public static class Error

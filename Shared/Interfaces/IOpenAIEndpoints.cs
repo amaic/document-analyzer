@@ -1,9 +1,9 @@
-using De.Amaic.Shared.Dtos;
+using De.Amaic.Shared.Types;
 
 namespace De.Amaic.Shared.Interfaces
 {
     public interface IOpenAIEndpoints
     {
-        Task<ListDto<ModelDto>?> GetModels(CancellationToken cancellationToken = default);
+        Task<Model[]?> GetModels(CancellationToken cancellationToken = default);
     }
 }

@@ -6,22 +6,24 @@ namespace De.Amaic.Shared.Services
 {
     public class Worker(
         ILogger<Worker> logger,
-        IServiceProvider serviceProvider
+        IServiceProvider serviceProvider,
+        IHostApplicationLifetime appLifetime
     ) : IHostedService
     {
         public async Task StartAsync(CancellationToken cancellationToken)
         {
-            logger.LogInformation("Worker starting at: {time}", DateTimeOffset.Now);
+            logger.LogInformation(LogMessages.Info.WorkerStarting, DateTimeOffset.Now);
 
             using var scope = serviceProvider.CreateScope();
 
-            // var myService = scope.ServiceProvider.GetRequiredService<MyService>();
-            // await myService.RunAsync(cancellationToken);
+            await Tester.RunTest1(serviceProvider);
+
+            appLifetime.StopApplication();
         }
 
         public Task StopAsync(CancellationToken cancellationToken)
         {
-            logger.LogInformation("Worker stopping at: {time}", DateTimeOffset.Now);
+            logger.LogInformation(LogMessages.Info.WorkerStopping, DateTimeOffset.Now);
             return Task.CompletedTask;
         }
     }

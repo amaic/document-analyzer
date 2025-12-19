@@ -1,5 +1,6 @@
 ﻿using De.Amaic.Shared;
 using De.Amaic.Shared.Extensions;
+using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
 using De.Amaic.Shared.Services;
 using De.Amaic.Shared.Types;
@@ -9,9 +10,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using OpenTelemetry.Metrics;
 
 var appInfo = AppInfo.GetAppInfo<Program>();
 
@@ -80,6 +81,8 @@ using var host = new HostBuilder()
             // https://www.nuget.org/packages/OpenTelemetry.Exporter.OpenTelemetryProtocol
             .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration));
         });
+
+        collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
 
         collection.AddHostedService<Worker>();
     })

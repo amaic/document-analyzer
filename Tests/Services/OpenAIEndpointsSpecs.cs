@@ -59,6 +59,8 @@ namespace Tests.Services
                 }
             );
 
+            var created = DateTimeOffset.Parse("2023-06-16T17:03:22Z");
+
             // Act
             var openAIEndpoints = new OpenAIEndpoints(
                 loggerMock.Object,
@@ -69,24 +71,22 @@ namespace Tests.Services
 
             // Assert
             models.Should().NotBeNull();
-            models.Object.Should().Be("list");
+            models.Should().HaveCount(3);
 
-            models.Data.Should().HaveCount(3);
+            models[0].Id.Should().Be("model-id-0");
+            models[0].Object.Should().Be("model");
+            models[0].Created.Should().Be(created);
+            models[0].OwnedBy.Should().Be("organization-owner");
 
-            models.Data[0].Id.Should().Be("model-id-0");
-            models.Data[0].Object.Should().Be("model");
-            models.Data[0].Created.Should().Be(1686935002);
-            models.Data[0].OwnedBy.Should().Be("organization-owner");
+            models[1].Id.Should().Be("model-id-1");
+            models[1].Object.Should().Be("model");
+            models[1].Created.Should().Be(created);
+            models[1].OwnedBy.Should().Be("organization-owner");
 
-            models.Data[1].Id.Should().Be("model-id-1");
-            models.Data[1].Object.Should().Be("model");
-            models.Data[1].Created.Should().Be(1686935002);
-            models.Data[1].OwnedBy.Should().Be("organization-owner");
-
-            models.Data[2].Id.Should().Be("model-id-2");
-            models.Data[2].Object.Should().Be("model");
-            models.Data[2].Created.Should().Be(1686935002);
-            models.Data[2].OwnedBy.Should().Be("openai");
+            models[2].Id.Should().Be("model-id-2");
+            models[2].Object.Should().Be("model");
+            models[2].Created.Should().Be(created);
+            models[2].OwnedBy.Should().Be("openai");
         }
     }
 }
