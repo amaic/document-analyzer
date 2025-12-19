@@ -39,6 +39,8 @@ namespace De.Amaic.Shared.Services
         {
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(GetModels));
 
+            using var activity = Globals.TracerProviderSource.StartActivity(nameof(GetModels));
+
             using var client = httpClientFactory.CreateClient(Globals.HttpClientFactory_OpenAIClient);
 
             var response = await client.GetAsync(Models, cancellationToken);
@@ -48,7 +50,7 @@ namespace De.Amaic.Shared.Services
                 var dto = await response.Content.ReadFromJsonAsync<ListDto<ModelDto>>(JsonSerializerOptions, cancellationToken);
                 if (dto != null)
                 {
-                    return dto.ToArray();
+                    return dto.ToModelArray();
                 }
                 else
                 {

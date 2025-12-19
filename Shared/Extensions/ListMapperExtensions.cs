@@ -6,7 +6,7 @@ namespace De.Amaic.Shared.Extensions
 {
     public static class ListMapperExtensions
     {
-        public static Model[] ToArray(this ListDto<ModelDto>? dto)
-        => dto == null ? [] : ListMapper.Map(dto);
+        public static Model[]? ToModelArray(this ListDto<ModelDto>? dto)
+        => dto == null ? null : ListMapper.Map(dto);
     }
 }

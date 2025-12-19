@@ -69,7 +69,9 @@ using var host = new HostBuilder()
             // https://www.nuget.org/packages/OpenTelemetry.Instrumentation.Http
             .AddHttpClientInstrumentation()
             // https://www.nuget.org/packages/OpenTelemetry.Exporter.OpenTelemetryProtocol
-            .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration));
+            .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration))   
+            .AddSource(Globals.TracerProviderSourceName)         
+            ;
         })
         .WithMetrics(builder =>
         {
