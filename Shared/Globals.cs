@@ -8,5 +8,8 @@ namespace De.Amaic.Shared
 
         public const string TracerProviderSourceName = "De.Amaic.Shared";
         public static readonly ActivitySource TracerProviderSource = new(TracerProviderSourceName);
+
+        public const string TracerProviderSourceName_Pdf = "De.Amaic.Shared.Services.Pdf";        
+        public static readonly ActivitySource TracerProviderSource_Pdf = new(TracerProviderSourceName_Pdf);
     }
 }

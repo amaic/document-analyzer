@@ -50,6 +50,7 @@ using var host = new HostBuilder()
     .ConfigureServices((context, collection) =>
     {
         // https://learn.microsoft.com/en-us/dotnet/core/extensions/options
+        collection.Configure<AppOptions>(context.Configuration.GetSection(AppOptions.SectionName));
         collection.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
         collection.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
 
@@ -87,6 +88,7 @@ using var host = new HostBuilder()
         });
 
         collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
+        collection.AddTransient<IPdfService, PdfService>();
 
         collection.AddSingleton(serviceProvider =>
         {

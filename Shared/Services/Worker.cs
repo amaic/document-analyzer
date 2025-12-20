@@ -16,7 +16,7 @@ namespace De.Amaic.Shared.Services
 
             using var scope = serviceProvider.CreateScope();
 
-            await Tester.RunTest1(serviceProvider);
+            await Tester.RunTest1(serviceProvider, cancellationToken);
 
             appLifetime.StopApplication();
         }
