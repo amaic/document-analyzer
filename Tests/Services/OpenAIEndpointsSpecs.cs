@@ -19,7 +19,7 @@ namespace Tests.Services
                 Globals.HttpClientFactory_OpenAIClient,
                 (request, _) =>
                 {
-                    if (request.RequestUri!.AbsoluteUri.EndsWith("/v1/models"))
+                    if (request.RequestUri!.AbsoluteUri.EndsWith("/models"))
                     {
                         var jsonResponse = """
                             {

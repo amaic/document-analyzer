@@ -13,7 +13,7 @@ namespace De.Amaic.Shared.Services
         IHttpClientFactory httpClientFactory
     ) : IOpenAIEndpoints
     {
-        public const string Models = "/v1/models";
+        public const string UrlSubPath_Models = "/models";
 
         // public const string Completions = "/v1/completions";
         // public const string ChatCompletions = "/v1/chat/completions";
@@ -43,7 +43,7 @@ namespace De.Amaic.Shared.Services
 
             using var client = httpClientFactory.CreateClient(Globals.HttpClientFactory_OpenAIClient);
 
-            var response = await client.GetAsync(Models, cancellationToken);
+            var response = await client.GetAsync(UrlSubPath_Models, cancellationToken);
 
             if (response.IsSuccessStatusCode)
             {
