@@ -1,4 +1,5 @@
-﻿using De.Amaic.Shared;
+﻿using System.ClientModel;
+using De.Amaic.Shared;
 using De.Amaic.Shared.Extensions;
 using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using OpenAI.Chat;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -16,7 +18,7 @@ using OpenTelemetry.Trace;
 
 var appInfo = AppInfo.GetAppInfo<Program>();
 
-var sharedOtelResourceBuilder = 
+var sharedOtelResourceBuilder =
     ResourceBuilder
     .CreateDefault()
     .AddService(serviceName: appInfo.Name, serviceVersion: appInfo.Version);
@@ -69,8 +71,8 @@ using var host = new HostBuilder()
             // https://www.nuget.org/packages/OpenTelemetry.Instrumentation.Http
             .AddHttpClientInstrumentation()
             // https://www.nuget.org/packages/OpenTelemetry.Exporter.OpenTelemetryProtocol
-            .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration))   
-            .AddSource(Globals.TracerProviderSourceName)         
+            .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration))
+            .AddSource(Globals.TracerProviderSourceName)
             ;
         })
         .WithMetrics(builder =>
@@ -85,6 +87,20 @@ using var host = new HostBuilder()
         });
 
         collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
+
+        collection.AddSingleton(serviceProvider =>
+        {
+            var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>();
+
+            return new ChatClient(
+                openAiOptions.Value.Model,
+                new ApiKeyCredential(openAiOptions.Value.ApiKey),
+                new OpenAI.OpenAIClientOptions()
+                {
+                    Endpoint = new Uri(openAiOptions.Value.BaseUrl)
+                }
+            );
+        });
 
         collection.AddHostedService<Worker>();
     })
