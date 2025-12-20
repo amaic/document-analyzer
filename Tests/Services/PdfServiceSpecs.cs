@@ -3,7 +3,6 @@ using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Services;
 using FluentAssertions;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.ColorSpaces;
 
 namespace Tests.Services
 {

@@ -10,11 +10,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using OpenAI.Chat;
+
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+
+using Microsoft.Extensions.AI;
+using OpenAI.Chat;
 
 var appInfo = AppInfo.GetAppInfo<Program>();
 
@@ -53,6 +56,7 @@ using var host = new HostBuilder()
         collection.Configure<AppOptions>(context.Configuration.GetSection(AppOptions.SectionName));
         collection.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
         collection.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
+        collection.Configure<ChatClientOptions>(context.Configuration.GetSection(ChatClientOptions.SectionName));
 
         // https://www.nuget.org/packages/Microsoft.Extensions.Http
         collection.AddHttpClient(Globals.HttpClientFactory_OpenAIClient, (provider, client) =>
@@ -89,20 +93,23 @@ using var host = new HostBuilder()
 
         collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
         collection.AddTransient<IPdfService, PdfService>();
+        collection.AddTransient<IOpenAIService, OpenAIService>();
 
-        collection.AddSingleton(serviceProvider =>
+        collection.AddChatClient(serviceProvider =>
         {
-            var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>();
+            var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
 
             return new ChatClient(
-                openAiOptions.Value.Model,
-                new ApiKeyCredential(openAiOptions.Value.ApiKey),
+                openAiOptions.Model,
+                new ApiKeyCredential(openAiOptions.ApiKey),
                 new OpenAI.OpenAIClientOptions()
                 {
-                    Endpoint = new Uri(openAiOptions.Value.BaseUrl)
+                    Endpoint = new Uri(openAiOptions.BaseUrl)
                 }
-            );
-        });
+                )
+                .AsIChatClient();
+        })
+        .UseLogging();
 
         collection.AddHostedService<Worker>();
     })

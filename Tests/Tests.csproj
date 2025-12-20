@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\sample.pdf" />
+    <EmbeddedResource Include="Resources\sample.png" />
   </ItemGroup>
   
 </Project>

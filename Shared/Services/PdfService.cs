@@ -8,7 +8,7 @@ namespace De.Amaic.Shared.Services
         ILogger<PdfService> logger
     ) : IPdfService
     {
-        public async Task PdfToPng(string pdfFilePath, string outputDirPath, CancellationToken cancellationToken)
+        public async Task<string> PdfToPng(string pdfFilePath, string outputDirPath, CancellationToken cancellationToken)
         {
             if (File.Exists(pdfFilePath) == false) throw new FileNotFoundException(pdfFilePath);
             if (Directory.Exists(outputDirPath) == false) throw new DirectoryNotFoundException(outputDirPath);
@@ -22,6 +22,8 @@ namespace De.Amaic.Shared.Services
             using var output = new FileStream(outputFilePath, FileMode.Create, FileAccess.Write);
 
             await PdfToPng(input, output, cancellationToken);
+
+            return outputFilePath;
         }
 
         public async Task PdfToPng(Stream input, Stream output, CancellationToken cancellationToken)
@@ -33,12 +35,15 @@ namespace De.Amaic.Shared.Services
             using var activity = Globals.TracerProviderSource_Pdf.StartActivity(nameof(PdfToPng));
 
             using var images = new MagickImageCollection();
-            await images.ReadAsync(input, new MagickReadSettings
-            {
-                Format = MagickFormat.Pdf,
-                Density = new Density(300)
-            },
-            cancellationToken);
+            await images.ReadAsync(
+                input,
+                new MagickReadSettings
+                {
+                    Format = MagickFormat.Pdf,
+                    Density = new Density(300)
+                },
+                cancellationToken
+            );
 
             for (int i = 0; i < images.Count; i++)
             {
