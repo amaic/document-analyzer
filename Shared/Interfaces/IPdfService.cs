@@ -8,7 +8,7 @@ namespace De.Amaic.Shared.Interfaces
         /// <param name="pdfFilePath">File path of PDF.</param>
         /// <param name="outputDirPath">Directory path where the PNG file should be saved. PNG filename is derived from the PDF filename.</param>
         /// <param name="cancellationToken"></param>
-        /// <returns>Returns output file paths.</returns>
+        /// <returns>Returns output file paths for each page.</returns>
         Task<string[]> PdfToPng(string pdfFilePath, string outputDirPath, CancellationToken cancellationToken);
 
         /// <summary>
