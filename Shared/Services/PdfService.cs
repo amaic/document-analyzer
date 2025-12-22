@@ -8,29 +8,32 @@ namespace De.Amaic.Shared.Services
         ILogger<PdfService> logger
     ) : IPdfService
     {
-        public async Task<string> PdfToPng(string pdfFilePath, string outputDirPath, CancellationToken cancellationToken)
+        public async Task<string[]> PdfToPng(string pdfFilePath, string outputDirPath, CancellationToken cancellationToken)
         {
             if (File.Exists(pdfFilePath) == false) throw new FileNotFoundException(pdfFilePath);
             if (Directory.Exists(outputDirPath) == false) throw new DirectoryNotFoundException(outputDirPath);
 
-            var outputFilePath = Path.Combine(
-                outputDirPath,
-                Path.GetFileNameWithoutExtension(pdfFilePath) + ".png"
-            );
-
             using var input = new FileStream(pdfFilePath, FileMode.Open, FileAccess.Read);
-            using var output = new FileStream(outputFilePath, FileMode.Create, FileAccess.Write);
 
-            await PdfToPng(input, output, cancellationToken);
+            var outputFilePaths = new List<string>();
+            Stream getNewOutput(int pageNumber)
+            {
+                var outputFilePath = Path.Combine(
+                    outputDirPath,
+                    $"{Path.GetFileNameWithoutExtension(pdfFilePath)}_page{pageNumber}.png"
+                );
+                outputFilePaths.Add(outputFilePath);
+                return new FileStream(outputFilePath, FileMode.Create, FileAccess.Write);
+            }
 
-            return outputFilePath;
+            await PdfToPng(input, getNewOutput, cancellationToken);
+
+            return outputFilePaths.ToArray();
         }
 
-        public async Task PdfToPng(Stream input, Stream output, CancellationToken cancellationToken)
+        public async Task PdfToPng(Stream input, Func<int, Stream> getNewOutput, CancellationToken cancellationToken)
         {
-#pragma warning disable CA1873 // Avoid potentially expensive logging
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(PdfToPng));
-#pragma warning restore CA1873 // Avoid potentially expensive logging
 
             using var activity = Globals.TracerProviderSource_Pdf.StartActivity(nameof(PdfToPng));
 
@@ -45,10 +48,13 @@ namespace De.Amaic.Shared.Services
                 cancellationToken
             );
 
-            for (int i = 0; i < images.Count; i++)
+            for (int index = 0; index < images.Count; index++)
             {
-                images[i].Alpha(AlphaOption.Remove);
-                await images[i].WriteAsync(output, MagickFormat.Png, cancellationToken);
+                var image = images[index];
+                var output = getNewOutput(index + 1);
+
+                image.Alpha(AlphaOption.Remove);
+                await image.WriteAsync(output, MagickFormat.Png, cancellationToken);
             }
         }
     }

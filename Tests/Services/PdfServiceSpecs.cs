@@ -15,7 +15,14 @@ namespace Tests.Services
             var (loggerMock, _) = TestHelpers.CreateLoggerMock<PdfService>();
 
             using var input = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tests.Resources.sample.pdf") ?? throw new InvalidDataException();
-            var output = new MemoryStream();
+            
+            var outputs = new List<MemoryStream>();
+            Stream getNewOutput(int pageNumber)
+            {
+                var output = new MemoryStream();
+                outputs.Add(output);
+                return output;
+            }            
 
             // Act
             IPdfService pdfService = new PdfService(
@@ -24,11 +31,12 @@ namespace Tests.Services
 
             var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(3));
 
-            await pdfService.PdfToPng(input, output, cancellationTokenSource.Token);
+            await pdfService.PdfToPng(input, getNewOutput, cancellationTokenSource.Token);
 
             // Assert
-            output.Seek(0, SeekOrigin.Begin);
-            var image = await Image.LoadAsync(output, cancellationTokenSource.Token);
+            outputs.Should().HaveCount(1);
+            outputs[0].Seek(0, SeekOrigin.Begin);
+            var image = await Image.LoadAsync(outputs[0], cancellationTokenSource.Token);
 
             image.Should().NotBeNull();
             image.Height.Should().Be(3508);
