@@ -8,6 +8,8 @@ RUN wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh \
     && ./dotnet-install.sh --channel LTS --install-dir /usr/share/dotnet \
     && ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 
+RUN apt-get install -y ghostscript
+
 RUN userdel -r -f ubuntu
 RUN groupadd -g 118 docker
 RUN groupadd -g 1000 vscode \
