@@ -1,4 +1,3 @@
-using System.Text.Json;
 using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
 using Microsoft.Extensions.Hosting;
