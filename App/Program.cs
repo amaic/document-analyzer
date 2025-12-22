@@ -56,7 +56,7 @@ using var host = new HostBuilder()
         collection.Configure<AppOptions>(context.Configuration.GetSection(AppOptions.SectionName));
         collection.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
         collection.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
-        collection.Configure<ChatClientOptions>(context.Configuration.GetSection(ChatClientOptions.SectionName));
+        // collection.Configure<ChatClientOptions>(context.Configuration.GetSection(ChatClientOptions.SectionName));
 
         // https://www.nuget.org/packages/Microsoft.Extensions.Http
         collection.AddHttpClient(Globals.HttpClientFactory_OpenAIClient, (provider, client) =>
@@ -92,6 +92,7 @@ using var host = new HostBuilder()
         });
 
         collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
+        collection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
         collection.AddTransient<IPdfService, PdfService>();
         collection.AddTransient<IOpenAIService, OpenAIService>();
 

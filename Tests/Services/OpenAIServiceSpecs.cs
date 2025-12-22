@@ -18,10 +18,10 @@ namespace Tests.Services
             // Arrange
             var (loggerMock, _) = TestHelpers.CreateLoggerMock<OpenAIService>();
 
-            var chatClientOptionsMock = new Mock<IOptions<ChatClientOptions>>();
-            chatClientOptionsMock
-            .Setup(x => x.Value)
-            .Returns(new ChatClientOptions());
+            // var chatClientOptionsMock = new Mock<IOptions<ChatClientOptions>>();
+            // chatClientOptionsMock
+            // .Setup(x => x.Value)
+            // .Returns(new ChatClientOptions());
 
             var chatClientMock = new Mock<IChatClient>();
             chatClientMock
@@ -34,7 +34,7 @@ namespace Tests.Services
             // Act
             IOpenAIService openAIService = new OpenAIService(
                 loggerMock.Object,
-                chatClientOptionsMock.Object,
+                // chatClientOptionsMock.Object,
                 chatClientMock.Object
             );
 

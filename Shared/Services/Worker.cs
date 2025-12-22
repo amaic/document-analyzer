@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+using De.Amaic.Shared.Interfaces;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -6,24 +6,31 @@ namespace De.Amaic.Shared.Services
 {
     public class Worker(
         ILogger<Worker> logger,
-        IServiceProvider serviceProvider,
-        IHostApplicationLifetime appLifetime
+        IDocumentAnalyzer documentAnalyzer
     ) : IHostedService
     {
-        public async Task StartAsync(CancellationToken cancellationToken)
+        private CancellationTokenSource? documentAnalyzerTaskSignal = null;
+        
+
+        public Task StartAsync(CancellationToken cancellationToken)
         {
             logger.LogInformation(LogMessages.Info.WorkerStarting, DateTimeOffset.Now);
 
-            using var scope = serviceProvider.CreateScope();
+            documentAnalyzerTaskSignal?.Cancel();
+            documentAnalyzerTaskSignal = new CancellationTokenSource();
 
-            await Tester.RunTest1(serviceProvider, cancellationToken);
+            documentAnalyzer.AnalyseDocument(documentAnalyzerTaskSignal.Token);
 
-            appLifetime.StopApplication();
+            return Task.CompletedTask;
         }
 
         public Task StopAsync(CancellationToken cancellationToken)
         {
             logger.LogInformation(LogMessages.Info.WorkerStopping, DateTimeOffset.Now);
+
+            documentAnalyzerTaskSignal?.Cancel();
+            documentAnalyzerTaskSignal = null;
+
             return Task.CompletedTask;
         }
     }

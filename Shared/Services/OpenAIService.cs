@@ -10,7 +10,7 @@ namespace De.Amaic.Shared.Services
 {
     public class OpenAIService(
         ILogger<OpenAIService> logger,
-        IOptions<ChatClientOptions> chatClientOptions,
+        // IOptions<ChatClientOptions> chatClientOptions,
         IChatClient chatClient
     ) : IOpenAIService
     {
