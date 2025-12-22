@@ -35,8 +35,8 @@ namespace De.Amaic.Shared.Services
                     [];
             }
 
-            var files = Directory.GetFiles(options.SourceDir, options.FileFilter);
-            foreach (var file in files)
+            var filePaths = Directory.GetFiles(options.SourceDir, options.FileFilter);
+            foreach (var filePath in filePaths)
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
@@ -44,25 +44,38 @@ namespace De.Amaic.Shared.Services
                     break;
                 }
 
-                logger.LogInformation("Processing file: {file}", file);
+                logger.LogInformation("Processing file: {file}", filePath);
 
-                if (processedFiles.Contains(file))
+                if (processedFiles.Contains(filePath))
                 {
-                    logger.LogInformation("File already processed: {file}", file);
+                    logger.LogInformation("File already processed: {file}", filePath);
                     continue;
                 }
 
-                var pngFilePaths = await pdfService.PdfToPng(file, options.WorkingDir, cancellationToken);
+                var pngFilePaths = await pdfService.PdfToPng(filePath, options.WorkingDir, cancellationToken);
+                var markdownFilePaths = new List<string>();
                 foreach (var pngFilePath in pngFilePaths)
                 {
                     logger.LogInformation("Processing PNG file: {file}", pngFilePath);
 
                     var markdownFilePath = await openAIService.PngToMarkdown(pngFilePath, options.WorkingDir, cancellationToken);
+                    markdownFilePaths.Add(markdownFilePath);
 
                     logger.LogInformation("Generated markdown file: {file}", markdownFilePath);
                 }
 
-                processedFiles.Add(file);
+                var combinedMarkdownFilePath = Path.Combine(options.WorkingDir, $"{Path.GetFileNameWithoutExtension(filePath)}.md");
+                await using (var outputStream = File.Create(combinedMarkdownFilePath))
+                {
+                    foreach (var markdownFilePath in markdownFilePaths)
+                    {
+                        await using var inputStream = File.OpenRead(markdownFilePath);
+                        await inputStream.CopyToAsync(outputStream, cancellationToken);
+                        await outputStream.WriteAsync("\n"u8.ToArray(), cancellationToken);
+                    }
+                }   
+
+                processedFiles.Add(filePath);
 
                 await File.WriteAllTextAsync(processedFilesRecordFilePath, JsonSerializer.Serialize(processedFiles), cancellationToken);
             }
