@@ -25,15 +25,10 @@ namespace De.Amaic.Shared.Services
 
             var processedFilesRecordFilePath = Path.Combine(options.WorkingDir, ProcessedFilesRecordFileName);
 
-            var processedFiles = new HashSet<string>();
-            if (File.Exists(processedFilesRecordFilePath))
-            {
-                logger.LogInformation("Loading processed files record from: {file}", processedFilesRecordFilePath);
-                processedFiles =
-                    JsonSerializer.Deserialize<HashSet<string>>(await File.ReadAllTextAsync(processedFilesRecordFilePath, cancellationToken)) is HashSet<string> loadedProcessedFiles
-                    ? loadedProcessedFiles :
-                    [];
-            }
+            var processedFiles =
+                File.Exists(processedFilesRecordFilePath)
+                ? await File.ReadLinesAsync(processedFilesRecordFilePath, cancellationToken).ToHashSetAsync(cancellationToken: cancellationToken)
+                : [];
 
             var filePaths = Directory.GetFiles(options.SourceDir, options.FileFilter);
             foreach (var filePath in filePaths)
@@ -73,11 +68,10 @@ namespace De.Amaic.Shared.Services
                         await inputStream.CopyToAsync(outputStream, cancellationToken);
                         await outputStream.WriteAsync("\n"u8.ToArray(), cancellationToken);
                     }
-                }   
+                }
 
                 processedFiles.Add(filePath);
-
-                await File.WriteAllTextAsync(processedFilesRecordFilePath, JsonSerializer.Serialize(processedFiles), cancellationToken);
+                await File.AppendAllLinesAsync(processedFilesRecordFilePath, [filePath], cancellationToken);
             }
 
             appLifetime.StopApplication();

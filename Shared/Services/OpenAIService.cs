@@ -1,17 +1,14 @@
 using System.Text;
 using De.Amaic.Shared.Interfaces;
-using De.Amaic.Shared.Options;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-
 
 namespace De.Amaic.Shared.Services
 {
     public class OpenAIService(
         ILogger<OpenAIService> logger,
-        // IOptions<ChatClientOptions> chatClientOptions,
-        IChatClient chatClient
+        [FromKeyedServices(Globals.ChatClient_Key_Ocr)] IChatClient chatClient
     ) : IOpenAIService
     {
         public async Task<string> PngToMarkdown(string pngFilePath, string outputDirPath, CancellationToken cancellationToken)

@@ -96,12 +96,12 @@ using var host = new HostBuilder()
         collection.AddTransient<IPdfService, PdfService>();
         collection.AddTransient<IOpenAIService, OpenAIService>();
 
-        collection.AddChatClient(serviceProvider =>
+        collection.AddKeyedChatClient(Globals.ChatClient_Key_Ocr, serviceProvider =>
         {
             var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
 
             return new ChatClient(
-                openAiOptions.Model,
+                openAiOptions.Ocr.Model,
                 new ApiKeyCredential(openAiOptions.ApiKey),
                 new OpenAI.OpenAIClientOptions()
                 {
