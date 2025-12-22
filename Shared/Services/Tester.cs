@@ -13,12 +13,15 @@ namespace De.Amaic.Shared.Services
             var pdfService = serviceProvider.GetRequiredService<IPdfService>();
             var openAIService = serviceProvider.GetRequiredService<IOpenAIService>();
 
-            var sourceFilePath = Path.Combine(appOptions.SourceDir, appOptions.FileFilter);
-
-            var pngFilePath = await pdfService.PdfToPng(sourceFilePath, appOptions.WorkingDir, cancellationToken);
-            var mdFilePath = await openAIService.PngToMarkdown(pngFilePath, appOptions.WorkingDir, cancellationToken);
-
-
+            var files = Directory.GetFiles(appOptions.SourceDir, appOptions.FileFilter);
+            foreach (var file in files)
+            {
+                var pngFilePaths = await pdfService.PdfToPng(file, appOptions.WorkingDir, cancellationToken);
+                foreach (var pngFilePath in pngFilePaths)
+                {
+                    var mdFilePath = await openAIService.PngToMarkdown(pngFilePath, appOptions.WorkingDir, cancellationToken);
+                }
+            }
         }
     }
 }

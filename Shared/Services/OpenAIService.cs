@@ -29,27 +29,23 @@ namespace De.Amaic.Shared.Services
 
             await PngToMarkdown(input, output, cancellationToken);
 
-            return outputFilePath;            
+            return outputFilePath;
         }
 
         public async Task PngToMarkdown(Stream input, Stream output, CancellationToken cancellationToken)
         {
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(PngToMarkdown));
 
-            var chatMessage = new ChatMessage(
-                ChatRole.User,
-                chatClientOptions.Value.ConvertPngToMarkdownPrompt
-                );
+            using var data = new MemoryStream();
+            await input.CopyToAsync(data, cancellationToken);
+            data.Seek(0, SeekOrigin.Begin);
+            var content = new DataContent(data.ToArray(), "image/png");
 
-            using var inputData = new MemoryStream();
-            await input.CopyToAsync(inputData, cancellationToken);
-            inputData.Seek(0, SeekOrigin.Begin);
+            var prompt = new ChatMessage(ChatRole.User, [content]);
 
-            chatMessage.Contents.Add(new DataContent(inputData.ToArray(), "image/png"));
+            var response = await chatClient.GetResponseAsync(prompt, cancellationToken: cancellationToken);
 
-            var chatResponse = await chatClient.GetResponseAsync(chatMessage, cancellationToken: cancellationToken);
-
-            await output.WriteAsync(Encoding.UTF8.GetBytes(chatResponse.Text), cancellationToken);
+            await output.WriteAsync(Encoding.UTF8.GetBytes(response.Text), cancellationToken);
         }
     }
 }
