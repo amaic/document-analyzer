@@ -14,7 +14,7 @@ namespace De.Amaic.Shared.Services
         IHostApplicationLifetime appLifetime
     ) : IDocumentAnalyzer
     {
-        public const string ProcessedFilesRecordFileName = "processed_files.json";
+        public const string ProcessedFilesRecordFileName = "processed_files.lst";
 
         public async Task AnalyseDocument(CancellationToken cancellationToken)
         {
