@@ -1,6 +1,6 @@
 namespace De.Amaic.Shared.Interfaces
 {
-    public interface IOpenAIService
+    public interface IMarkdownGeneratorService
     {
         Task<string> PngToMarkdown(string pngFilePath, string outputDirPath, CancellationToken cancellationToken);
 

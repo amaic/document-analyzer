@@ -10,8 +10,8 @@ namespace De.Amaic.Shared.Services
     public class DocumentAnalyzer(
         ILogger<DocumentAnalyzer> logger,
         IOptions<AppOptions> appOptions,
-        IPdfService pdfService,
-        IOpenAIService openAIService,
+        IPdfGeneratorService pdfGeneratorService,
+        IMarkdownGeneratorService markdownGeneratorService,
         IHostApplicationLifetime appLifetime
     ) : IDocumentAnalyzer
     {
@@ -47,13 +47,13 @@ namespace De.Amaic.Shared.Services
                     continue;
                 }
 
-                var pngFilePaths = await pdfService.PdfToPng(filePath, options.WorkingDir, cancellationToken);
+                var pngFilePaths = await pdfGeneratorService.PdfToPng(filePath, options.WorkingDir, cancellationToken);
                 var markdownFilePaths = new List<string>();
                 foreach (var pngFilePath in pngFilePaths)
                 {
                     logger.LogInformation("Processing PNG file: {file}", pngFilePath);
 
-                    var markdownFilePath = await openAIService.PngToMarkdown(pngFilePath, options.WorkingDir, cancellationToken);
+                    var markdownFilePath = await markdownGeneratorService.PngToMarkdown(pngFilePath, options.WorkingDir, cancellationToken);
                     markdownFilePaths.Add(markdownFilePath);
 
                     logger.LogInformation("Generated markdown file: {file}", markdownFilePath);

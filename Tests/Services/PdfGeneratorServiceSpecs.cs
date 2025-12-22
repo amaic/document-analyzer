@@ -6,13 +6,13 @@ using SixLabors.ImageSharp;
 
 namespace Tests.Services
 {
-    public class PdfServiceSpecs
+    public class PdfGeneratorServiceSpecs
     {
         [Fact]
         public async Task PdfToPng_ShouldSucceed()
         {
             // Arrange
-            var (loggerMock, _) = TestHelpers.CreateLoggerMock<PdfService>();
+            var (loggerMock, _) = TestHelpers.CreateLoggerMock<PdfGeneratorService>();
 
             using var input = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tests.Resources.sample.pdf") ?? throw new InvalidDataException();
             
@@ -25,13 +25,13 @@ namespace Tests.Services
             }            
 
             // Act
-            IPdfService pdfService = new PdfService(
+            IPdfGeneratorService pdfGeneratorService = new PdfGeneratorService(
                 loggerMock.Object
             );
 
             var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(3));
 
-            await pdfService.PdfToPng(input, getNewOutput, cancellationTokenSource.Token);
+            await pdfGeneratorService.PdfToPng(input, getNewOutput, cancellationTokenSource.Token);
 
             // Assert
             outputs.Should().HaveCount(1);

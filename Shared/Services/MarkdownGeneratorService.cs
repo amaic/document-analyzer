@@ -6,10 +6,10 @@ using Microsoft.Extensions.Logging;
 
 namespace De.Amaic.Shared.Services
 {
-    public class OpenAIService(
-        ILogger<OpenAIService> logger,
+    public class MarkdownGeneratorService(
+        ILogger<MarkdownGeneratorService> logger,
         [FromKeyedServices(Globals.ChatClient_Key_Ocr)] IChatClient chatClient
-    ) : IOpenAIService
+    ) : IMarkdownGeneratorService
     {
         public async Task<string> PngToMarkdown(string pngFilePath, string outputDirPath, CancellationToken cancellationToken)
         {

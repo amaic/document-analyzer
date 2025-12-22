@@ -5,19 +5,17 @@ using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
 using De.Amaic.Shared.Services;
 using De.Amaic.Shared.Types;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-
+using OpenAI.Chat;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-
-using Microsoft.Extensions.AI;
-using OpenAI.Chat;
 
 var appInfo = AppInfo.GetAppInfo<Program>();
 
@@ -93,8 +91,8 @@ using var host = new HostBuilder()
 
         collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
         collection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
-        collection.AddTransient<IPdfService, PdfService>();
-        collection.AddTransient<IOpenAIService, OpenAIService>();
+        collection.AddTransient<IPdfGeneratorService, PdfGeneratorService>();
+        collection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
 
         collection.AddKeyedChatClient(Globals.ChatClient_Key_Ocr, serviceProvider =>
         {

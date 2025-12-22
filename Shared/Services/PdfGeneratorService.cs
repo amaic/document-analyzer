@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 
 namespace De.Amaic.Shared.Services
 {
-    public class PdfService(
-        ILogger<PdfService> logger
-    ) : IPdfService
+    public class PdfGeneratorService(
+        ILogger<PdfGeneratorService> logger
+    ) : IPdfGeneratorService
     {
         public async Task<string[]> PdfToPng(string pdfFilePath, string outputDirPath, CancellationToken cancellationToken)
         {

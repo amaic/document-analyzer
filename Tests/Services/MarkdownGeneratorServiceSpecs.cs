@@ -1,27 +1,18 @@
-using System.Reflection;
 using De.Amaic.Shared.Interfaces;
-using De.Amaic.Shared.Options;
 using De.Amaic.Shared.Services;
 using FluentAssertions;
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.Options;
 using Moq;
-using SixLabors.ImageSharp;
 
 namespace Tests.Services
 {
-    public class OpenAIServiceSpecs
+    public class MarkdownGeneratorServiceSpecs
     {
         [Fact]
         public async Task PngToMarkdown_ShouldSucceed()
         {
             // Arrange
-            var (loggerMock, _) = TestHelpers.CreateLoggerMock<OpenAIService>();
-
-            // var chatClientOptionsMock = new Mock<IOptions<ChatClientOptions>>();
-            // chatClientOptionsMock
-            // .Setup(x => x.Value)
-            // .Returns(new ChatClientOptions());
+            var (loggerMock, _) = TestHelpers.CreateLoggerMock<MarkdownGeneratorService>();
 
             var chatClientMock = new Mock<IChatClient>();
             chatClientMock
@@ -32,9 +23,8 @@ namespace Tests.Services
             var output = new MemoryStream();
 
             // Act
-            IOpenAIService openAIService = new OpenAIService(
+            IMarkdownGeneratorService openAIService = new MarkdownGeneratorService(
                 loggerMock.Object,
-                // chatClientOptionsMock.Object,
                 chatClientMock.Object
             );
 
