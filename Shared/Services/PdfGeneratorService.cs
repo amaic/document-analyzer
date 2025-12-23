@@ -8,6 +8,12 @@ namespace De.Amaic.Shared.Services
         ILogger<PdfGeneratorService> logger
     ) : IPdfGeneratorService
     {
+        public static string CreateFilePath(string outputDirPath, string pdfFilePath, int pageNumber)
+        => Path.Combine(
+            outputDirPath,
+            $"{Path.GetFileNameWithoutExtension(pdfFilePath)}_page{pageNumber}.png"
+            );
+
         public async Task<string[]> PdfToPng(string pdfFilePath, string outputDirPath, CancellationToken cancellationToken)
         {
             if (File.Exists(pdfFilePath) == false) throw new FileNotFoundException(pdfFilePath);
@@ -18,10 +24,8 @@ namespace De.Amaic.Shared.Services
             var outputFilePaths = new List<string>();
             Stream getNewOutput(int pageNumber)
             {
-                var outputFilePath = Path.Combine(
-                    outputDirPath,
-                    $"{Path.GetFileNameWithoutExtension(pdfFilePath)}_page{pageNumber}.png"
-                );
+                var outputFilePath = CreateFilePath(outputDirPath, pdfFilePath, pageNumber);
+
                 outputFilePaths.Add(outputFilePath);
                 return new FileStream(outputFilePath, FileMode.Create, FileAccess.Write);
             }

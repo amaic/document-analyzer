@@ -11,15 +11,18 @@ namespace De.Amaic.Shared.Services
         [FromKeyedServices(Globals.ChatClient_Key_Ocr)] IChatClient chatClient
     ) : IMarkdownGeneratorService
     {
+        public static string CreateFilePath(string outputDirPath, string pngFilePath)
+        => Path.Combine(
+            outputDirPath,
+            Path.GetFileNameWithoutExtension(pngFilePath) + ".md"
+            );
+
         public async Task<string> PngToMarkdown(string pngFilePath, string outputDirPath, CancellationToken cancellationToken)
         {
             if (File.Exists(pngFilePath) == false) throw new FileNotFoundException(pngFilePath);
             if (Directory.Exists(outputDirPath) == false) throw new DirectoryNotFoundException(outputDirPath);
 
-            var outputFilePath = Path.Combine(
-                outputDirPath,
-                Path.GetFileNameWithoutExtension(pngFilePath) + ".md"
-            );
+            var outputFilePath = CreateFilePath(outputDirPath, pngFilePath);
 
             using var input = new FileStream(pngFilePath, FileMode.Open, FileAccess.Read);
             using var output = new FileStream(outputFilePath, FileMode.Create, FileAccess.Write);
