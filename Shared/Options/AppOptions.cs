@@ -6,6 +6,8 @@ namespace De.Amaic.Shared.Options
 
         public string WorkingDir { get; set; } = string.Empty;
 
+        public string OutputDir { get; set; } = string.Empty;
+
         public string SourceDir { get; set; } = string.Empty;
 
         public string FileFilter { get; set; } = "*";

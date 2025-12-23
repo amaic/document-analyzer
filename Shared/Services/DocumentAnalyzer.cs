@@ -58,7 +58,7 @@ namespace De.Amaic.Shared.Services
                     logger.LogInformation("Generated markdown file: {file}", markdownFilePath);
                 }
 
-                var combinedMarkdownFilePath = Path.Combine(options.WorkingDir, $"{Path.GetFileNameWithoutExtension(filePath)}.md");
+                var combinedMarkdownFilePath = Path.Combine(options.OutputDir, $"{Path.GetFileNameWithoutExtension(filePath)}.md");
                 await using (var outputStream = File.Create(combinedMarkdownFilePath))
                 {
                     foreach (var markdownFilePath in markdownFilePaths)
