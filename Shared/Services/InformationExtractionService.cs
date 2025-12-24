@@ -39,14 +39,12 @@ namespace De.Amaic.Shared.Services
         {
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(ExtractInformationFromMarkdown));
 
-            using var data = new MemoryStream();
-            await input.CopyToAsync(data, cancellationToken);
-            data.Seek(0, SeekOrigin.Begin);
-            var markdown = new DataContent(data.ToArray(), "text/markdown");
+            using var reader = new StreamReader(input, Encoding.UTF8, leaveOpen: true);
+            var markdown = await reader.ReadToEndAsync(cancellationToken);
 
-            var prompt = new TextContent(openAIOptions.Value.InformationExtraction.Prompt);
+            var prompt = openAIOptions.Value.InformationExtraction.Prompt;
 
-            var message = new ChatMessage(ChatRole.User, [markdown, prompt]);
+            var message = new ChatMessage(ChatRole.User, $"{prompt}\n\nDOCUMENT CONTENT (format: markdown):\n\"{markdown}\"");
 
             var response = await chatClient.GetResponseAsync(message, cancellationToken: cancellationToken);
 

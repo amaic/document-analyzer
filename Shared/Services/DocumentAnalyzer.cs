@@ -16,7 +16,7 @@ namespace De.Amaic.Shared.Services
     ) : IDocumentAnalyzer
     {
         public const string ProcessedSourceFiles_FileName = "processed_source_files.lst";
-        public const string ProcessedPngFiles_FileName = "processed_png_files.lst";
+        public const string ProcessedMarkdownFiles_FileName = "processed_markdown_files.lst";
 
         public async Task AnalyseDocuments(CancellationToken cancellationToken)
         {
@@ -50,7 +50,7 @@ namespace De.Amaic.Shared.Services
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
-                    logger.LogInformation("Document analysis cancelled at: {time}", DateTimeOffset.Now);
+                    logger.LogInformation("Converting PDF to Markdown cancelled.");
                     break;
                 }
 
@@ -102,7 +102,36 @@ namespace De.Amaic.Shared.Services
 
             logger.LogInformation("Extracting information from Markdown started.");
 
+            var processedMarkdownFiles_FilePath = Path.Combine(appOptions.WorkingDir, ProcessedMarkdownFiles_FileName);
+            var processedMarkdownFiles =
+                File.Exists(processedMarkdownFiles_FilePath)
+                ? await File.ReadLinesAsync(processedMarkdownFiles_FilePath, cancellationToken).ToHashSetAsync(cancellationToken: cancellationToken)
+                : [];
 
+            var markdownFilePaths = Directory.GetFiles(appOptions.OutputDir, "*.md");
+            foreach (var markdownFilePath in markdownFilePaths)
+            {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    logger.LogInformation("Extracting information from Markdown cancelled.");
+                    break;
+                }
+
+                if (processedMarkdownFiles.Contains(markdownFilePath))
+                {
+                    logger.LogInformation("Markdown file already processed: {file}", markdownFilePath);
+                    continue;
+                }
+
+                logger.LogInformation("Processing markdown file: {file}", markdownFilePath);
+
+                var informationFilePath = await informationExtractionService.ExtractInformationFromMarkdown(markdownFilePath, appOptions.OutputDir, cancellationToken);
+                
+                logger.LogInformation("Generated information file: {file}", informationFilePath);
+
+                processedMarkdownFiles.Add(markdownFilePath);
+                await File.AppendAllLinesAsync(processedMarkdownFiles_FilePath, [markdownFilePath], cancellationToken);
+            }
         }
     }
 }
