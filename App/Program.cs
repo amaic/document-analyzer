@@ -92,6 +92,7 @@ using var host = new HostBuilder()
         collection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
         collection.AddTransient<IPdfGeneratorService, PdfGeneratorService>();
         collection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
+        collection.AddTransient<IInformationExtractionService, InformationExtractionService>();
 
         collection
         .AddKeyedChatClient(Globals.ChatClient_Key_Ocr, serviceProvider =>
@@ -100,6 +101,23 @@ using var host = new HostBuilder()
 
             return new ChatClient(
                 openAiOptions.Ocr.Model,
+                new ApiKeyCredential(openAiOptions.ApiKey),
+                new OpenAI.OpenAIClientOptions()
+                {
+                    Endpoint = new Uri(openAiOptions.BaseUrl)
+                }
+                )
+                .AsIChatClient();
+        })
+        .UseLogging();
+
+        collection
+        .AddKeyedChatClient(Globals.ChatClient_Key_InformationExtraction, serviceProvider =>
+        {
+            var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
+
+            return new ChatClient(
+                openAiOptions.InformationExtraction.Model,
                 new ApiKeyCredential(openAiOptions.ApiKey),
                 new OpenAI.OpenAIClientOptions()
                 {

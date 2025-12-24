@@ -8,5 +8,7 @@ namespace De.Amaic.Shared.Options
         public string ApiKey { get; set; } = string.Empty;
 
         public OcrOptions Ocr { get; set; } = new OcrOptions();
+
+        public InformationExtractionOptions InformationExtraction { get; set; } = new InformationExtractionOptions();
     }
 }
