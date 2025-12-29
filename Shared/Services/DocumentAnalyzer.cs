@@ -45,7 +45,7 @@ namespace De.Amaic.Shared.Services
                 ? await File.ReadLinesAsync(processedSourceFiles_FilePath, cancellationToken).ToHashSetAsync(cancellationToken: cancellationToken)
                 : [];
 
-            var sourceFilePaths = Directory.GetFiles(appOptions.SourceDir, appOptions.FileFilter);
+            var sourceFilePaths = Directory.GetFiles(appOptions.InputDir, appOptions.FileFilter);
             foreach (var sourceFilePath in sourceFilePaths)
             {
                 if (cancellationToken.IsCancellationRequested)

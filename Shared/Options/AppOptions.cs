@@ -7,7 +7,7 @@ namespace De.Amaic.Shared.Options
         public bool ConvertPdfToMarkdown { get; set; } = false;
         public bool ExtractInformationFromMarkdown { get; set; } = false;
 
-        public string SourceDir { get; set; } = string.Empty;
+        public string InputDir { get; set; } = string.Empty;
         public string FileFilter { get; set; } = "*";
         public bool IncludeSubFolders { get; set; } = false;
 
