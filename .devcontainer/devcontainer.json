@@ -1,19 +1,12 @@
 {
     "name": "playground-1",
-    "build": {
-        "dockerfile": "Dockerfile",
-        "context": ".."
-    },
-    "runArgs": [
-        "--network=host"
+    "initializeCommand": "git update-index --skip-worktree .devcontainer/compose.local.yml",
+    "dockerComposeFile": [
+        "compose.yml",
+        "compose.local.yml"
     ],
-    "mounts": [
-        "type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock",
-        "type=bind,source=/usr/bin/docker,target=/usr/bin/docker",
-        "type=bind,source=/mnt/workspace,target=/mnt/externalworkspace",
-        "type=bind,source=/mnt/output,target=/mnt/externaloutput",
-        "type=bind,source=/mnt/emails,target=/mnt/emails"
-    ],
+    "service": "devcontainer",
+    "workspaceFolder": "/workspace",
     "customizations": {
         "vscode": {
             "extensions": [
