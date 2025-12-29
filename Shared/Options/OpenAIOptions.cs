@@ -7,8 +7,10 @@ namespace De.Amaic.Shared.Options
         public string BaseUrl { get; set; } = string.Empty;
         public string ApiKey { get; set; } = string.Empty;
 
-        public OcrOptions Ocr { get; set; } = new OcrOptions();
+        public int NetworkTimeoutInSeconds { get; set; } = 60 * 2;
 
-        public InformationExtractionOptions InformationExtraction { get; set; } = new InformationExtractionOptions();
+        public OcrOptions Ocr { get; set; } = new();
+
+        public InformationExtractionOptions InformationExtraction { get; set; } = new();
     }
 }

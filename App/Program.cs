@@ -1,4 +1,5 @@
 ﻿using System.ClientModel;
+using System.ClientModel.Primitives;
 using De.Amaic.Shared;
 using De.Amaic.Shared.Extensions;
 using De.Amaic.Shared.Interfaces;
@@ -104,9 +105,10 @@ using var host = new HostBuilder()
                 new ApiKeyCredential(openAiOptions.ApiKey),
                 new OpenAI.OpenAIClientOptions()
                 {
-                    Endpoint = new Uri(openAiOptions.BaseUrl)
-                }
-                )
+                    Endpoint = new Uri(openAiOptions.BaseUrl),
+                    RetryPolicy = new ClientRetryPolicy(0),
+                    NetworkTimeout = TimeSpan.FromSeconds(3600)
+                })
                 .AsIChatClient();
         })
         .UseLogging();
