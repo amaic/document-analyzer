@@ -18,13 +18,20 @@ namespace De.Amaic.Shared.Services
         public const string ProcessedSourceFiles_FileName = "processed_source_files.lst";
         public const string ProcessedMarkdownFiles_FileName = "processed_markdown_files.lst";
 
-        public async Task AnalyseDocuments(CancellationToken cancellationToken)
+        public async Task AnalyzeDocuments(CancellationToken cancellationToken)
         {
             logger.LogInformation("Document analysis started.");
 
-            await ConvertPdfToMarkdown(appOptions.Value, cancellationToken);
+            try
+            {
+                await ConvertPdfToMarkdown(appOptions.Value, cancellationToken);
 
-            await ExtractInformationFromMarkdown(appOptions.Value, cancellationToken);
+                await ExtractInformationFromMarkdown(appOptions.Value, cancellationToken);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "Analyzing documents failed.");                
+            }
 
             appLifetime.StopApplication();
         }
@@ -126,7 +133,7 @@ namespace De.Amaic.Shared.Services
                 logger.LogInformation("Processing markdown file: {file}", markdownFilePath);
 
                 var informationFilePath = await informationExtractionService.ExtractInformationFromMarkdown(markdownFilePath, appOptions.OutputDir, cancellationToken);
-                
+
                 logger.LogInformation("Generated information file: {file}", informationFilePath);
 
                 processedMarkdownFiles.Add(markdownFilePath);
