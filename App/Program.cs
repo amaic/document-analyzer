@@ -107,7 +107,7 @@ using var host = new HostBuilder()
                 {
                     Endpoint = new Uri(openAiOptions.BaseUrl),
                     RetryPolicy = new ClientRetryPolicy(0),
-                    NetworkTimeout = TimeSpan.FromSeconds(3600)
+                    NetworkTimeout = TimeSpan.FromSeconds(openAiOptions.NetworkTimeoutInSeconds)
                 })
                 .AsIChatClient();
         })
