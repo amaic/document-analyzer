@@ -1,13 +1,16 @@
 using System.Text;
 using De.Amaic.Shared.Interfaces;
+using De.Amaic.Shared.Options;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace De.Amaic.Shared.Services
 {
     public class MarkdownGeneratorService(
         ILogger<MarkdownGeneratorService> logger,
+        IOptions<OpenAIOptions> openAiOptions,
         [FromKeyedServices(Globals.ChatClient_Key_Ocr)] IChatClient chatClient
     ) : IMarkdownGeneratorService
     {
@@ -36,14 +39,21 @@ namespace De.Amaic.Shared.Services
         {
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(PngToMarkdown));
 
+            var options = openAiOptions.Value;
+            
+            var messages = new List<ChatMessage>
+            {
+                new(ChatRole.System, options.Ocr.SystemPrompt)
+            };
+
             using var data = new MemoryStream();
             await input.CopyToAsync(data, cancellationToken);
             data.Seek(0, SeekOrigin.Begin);
             var content = new DataContent(data.ToArray(), "image/png");
 
-            var prompt = new ChatMessage(ChatRole.User, [content]);
+            messages.Add(new(ChatRole.User, [content]));
 
-            var response = await chatClient.GetResponseAsync(prompt, cancellationToken: cancellationToken);
+            var response = await chatClient.GetResponseAsync(messages, cancellationToken: cancellationToken);
 
             await output.WriteAsync(Encoding.UTF8.GetBytes(response.Text), cancellationToken);
         }

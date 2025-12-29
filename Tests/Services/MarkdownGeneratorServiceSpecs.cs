@@ -1,7 +1,9 @@
 using De.Amaic.Shared.Interfaces;
+using De.Amaic.Shared.Options;
 using De.Amaic.Shared.Services;
 using FluentAssertions;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
 using Moq;
 
 namespace Tests.Services
@@ -14,6 +16,11 @@ namespace Tests.Services
             // Arrange
             var (loggerMock, _) = TestHelpers.CreateLoggerMock<MarkdownGeneratorService>();
 
+            var openAIOptionsMock = new Mock<IOptions<OpenAIOptions>>();
+            openAIOptionsMock
+            .Setup(x => x.Value)
+            .Returns(new OpenAIOptions());
+
             var chatClientMock = new Mock<IChatClient>();
             chatClientMock
             .Setup(x => x.GetResponseAsync(It.IsAny<IEnumerable<ChatMessage>>(), It.IsAny<ChatOptions?>(), It.IsAny<CancellationToken>()))
@@ -25,6 +32,7 @@ namespace Tests.Services
             // Act
             IMarkdownGeneratorService openAIService = new MarkdownGeneratorService(
                 loggerMock.Object,
+                openAIOptionsMock.Object,
                 chatClientMock.Object
             );
 
