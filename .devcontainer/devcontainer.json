@@ -1,6 +1,6 @@
 {
     "name": "playground-1",
-    "initializeCommand": "git update-index --skip-worktree .devcontainer/compose.local.yml",
+    "initializeCommand": "git update-index --skip-worktree .devcontainer/compose.local.yml App/appsettings.json",
     "dockerComposeFile": [
         "compose.yml",
         "compose.local.yml"
