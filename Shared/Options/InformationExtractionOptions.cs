@@ -26,7 +26,7 @@ namespace De.Amaic.Shared.Options
                         "keywords": [<replace with keywords found in message (max 5)>]
                     }
                 }
-            - any other document type:
+            - for any other "document_type" output must be:
                 {
                     "document_type": "<replace with document type>"
                 }
