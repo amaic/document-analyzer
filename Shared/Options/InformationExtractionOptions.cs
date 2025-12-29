@@ -15,18 +15,18 @@ namespace De.Amaic.Shared.Options
                     "properties": {
                         "datetime": "<replace with datetime of email>"
                         "from": {
-                            "displayname": "<replace with displayname of sender od NULL if undefined>",
+                            "displayname": "<replace with displayname of sender or NULL if undefined>",
                             "email_address: "<replace with email address of sender>"
                         },
                         "to": {
-                            "displayname": "<replace with displayname of recipient od NULL if undefined>",
+                            "displayname": "<replace with displayname of recipient or NULL if undefined>",
                             "email_address: "<replace with email address of recipient>"
                         },
                         "subject": "<replace with subject of email>",
                         "keywords": [<replace with keywords found in message (max 5)>]
                     }
                 }
-            - any other document tyoe:
+            - any other document type:
                 {
                     "document_type": "<replace with document type>"
                 }
