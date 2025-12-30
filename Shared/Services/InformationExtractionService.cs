@@ -44,7 +44,7 @@ namespace De.Amaic.Shared.Services
 
             var prompt = openAIOptions.Value.InformationExtraction.Prompt;
 
-            var message = new ChatMessage(ChatRole.User, $"{prompt}\n\nDOCUMENT CONTENT (format: markdown):\n\"{markdown}\"");
+            var message = new ChatMessage(ChatRole.User, $"{prompt}\n\nDOCUMENT CONTENT:\n\"{markdown}\"");
 
             var response = await chatClient.GetResponseAsync(message, cancellationToken: cancellationToken);
 
