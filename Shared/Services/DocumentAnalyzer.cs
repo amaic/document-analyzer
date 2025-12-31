@@ -140,5 +140,21 @@ namespace De.Amaic.Shared.Services
                 await File.AppendAllLinesAsync(processedMarkdownFiles_FilePath, [markdownFilePath], cancellationToken);
             }
         }
+    
+        public async Task AnalyszeDocuments_V2(CancellationToken cancellationToken)
+        {
+            logger.LogInformation("Document analysis V2 started.");
+
+            try
+            {
+                // New implementation goes here
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "Analyzing documents V2 failed.");                
+            }
+
+            appLifetime.StopApplication();
+        }
     }
 }
