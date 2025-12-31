@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
 using Microsoft.Extensions.AI;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.Options;
 
 namespace De.Amaic.Shared.Services
 {
-    public class InformationExtractionService(
+    public partial class InformationExtractionService(
         ILogger<InformationExtractionService> logger,
         IOptions<OpenAIOptions> openAIOptions,
         [FromKeyedServices(Globals.ChatClient_Key_InformationExtraction)] IChatClient chatClient
@@ -44,11 +45,21 @@ namespace De.Amaic.Shared.Services
 
             var prompt = openAIOptions.Value.InformationExtraction.Prompt;
 
-            var message = new ChatMessage(ChatRole.User, $"{prompt}\n\nDOCUMENT CONTENT:\n\"{markdown}\"");
+            var message = new ChatMessage(ChatRole.User, $"{prompt}\n\nDOCUMENT CONTENT:\n\"{markdown}\"\n/no_think");
 
             var response = await chatClient.GetResponseAsync(message, cancellationToken: cancellationToken);
 
-            await output.WriteAsync(Encoding.UTF8.GetBytes(response.Text), cancellationToken);
+            await output.WriteAsync(Encoding.UTF8.GetBytes(CleanupResponseText(response.Text)), cancellationToken);
         }
+
+        private static string CleanupResponseText(string responseText)
+        {
+            responseText = ThinkBlock().Replace(responseText, string.Empty).Trim();
+
+            return responseText;
+        }
+
+        [GeneratedRegex("^<think>.*<\\/think>\\s*", RegexOptions.Singleline)]
+        private static partial Regex ThinkBlock();
     }
 }
