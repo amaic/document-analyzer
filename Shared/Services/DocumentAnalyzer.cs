@@ -8,8 +8,8 @@ namespace De.Amaic.Shared.Services
 {
     public class DocumentAnalyzer(
         ILogger<DocumentAnalyzer> logger,
-        IOptions<AppOptions> appOptions,
-        IPdfGeneratorService pdfGeneratorService,
+        IOptions<AppOptions> appOptionsWrapper,
+        IPdfProcessingService pdfGeneratorService,
         IMarkdownGeneratorService markdownGeneratorService,
         IInformationExtractionService informationExtractionService,
         IHostApplicationLifetime appLifetime
@@ -24,13 +24,13 @@ namespace De.Amaic.Shared.Services
 
             try
             {
-                await ConvertPdfToMarkdown(appOptions.Value, cancellationToken);
+                await ConvertPdfToMarkdown(appOptionsWrapper.Value, cancellationToken);
 
-                await ExtractInformationFromMarkdown(appOptions.Value, cancellationToken);
+                await ExtractInformationFromMarkdown(appOptionsWrapper.Value, cancellationToken);
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Analyzing documents failed.");                
+                logger.LogError(exception, "Analyzing documents failed.");
             }
 
             appLifetime.StopApplication();
@@ -140,18 +140,94 @@ namespace De.Amaic.Shared.Services
                 await File.AppendAllLinesAsync(processedMarkdownFiles_FilePath, [markdownFilePath], cancellationToken);
             }
         }
-    
-        public async Task AnalyszeDocuments_V2(CancellationToken cancellationToken)
+
+        public async Task AnalyzeDocuments_V2(CancellationToken cancellationToken)
         {
             logger.LogInformation("Document analysis V2 started.");
 
+            var appOptions = appOptionsWrapper.Value;
+
             try
             {
-                // New implementation goes here
+                if (appOptions.CopyInputFilesToProcessingQueue)
+                {
+                    logger.LogInformation("Copying input files to processing queue.");
+
+                    var sourceFilePaths = Directory.EnumerateFiles(
+                        appOptions.InputDir, 
+                        appOptions.FileFilter, 
+                        appOptions.IncludeSubFolders ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly
+                        );
+                    foreach (var sourceFilePath in sourceFilePaths)
+                    {
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            logger.LogInformation("Copying input files to processing queue cancelled.");
+                            break;
+                        }
+
+                        var destinationFilePath = Path.Combine(appOptions.ProcessingQueueDir, Path.GetFileName(sourceFilePath));
+
+                        File.Copy(sourceFilePath, destinationFilePath, overwrite: true);
+
+                        logger.LogInformation("Copied file to processing queue: {file}", destinationFilePath);
+                    }
+                }
+
+                var pdfFilePaths = Directory.EnumerateFiles(appOptions.ProcessingQueueDir, "*.pdf");
+
+                string? pdfFilePath;
+                while ((pdfFilePath = pdfFilePaths.FirstOrDefault()) != null)
+                {
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        logger.LogInformation("Document analysis V2 cancelled.");
+                        break;
+                    }
+
+                    logger.LogInformation("Processing PDF file: {file}", pdfFilePath);
+
+                    var pngFilePaths = await pdfGeneratorService.PdfToPng(pdfFilePath, appOptions.WorkingDir, cancellationToken);
+
+                    var markdownFilePaths = new List<string>();
+                    foreach (var pngFilePath in pngFilePaths)
+                    {
+                        logger.LogInformation("Processing PNG file: {file}", pngFilePath);
+
+                        var markdownFilePath = await markdownGeneratorService.PngToMarkdown(pngFilePath, appOptions.WorkingDir, cancellationToken);
+                        markdownFilePaths.Add(markdownFilePath);
+
+                        logger.LogInformation("Generated markdown file: {file}", markdownFilePath);
+
+                        File.Delete(pngFilePath);
+                    }
+
+                    var combinedMarkdownFilePath = Path.Combine(appOptions.ProcessingQueueDir, $"{Path.GetFileNameWithoutExtension(pdfFilePath)}.md");
+                    await using (var outputStream = File.Create(combinedMarkdownFilePath))
+                    {
+                        foreach (var markdownFilePath in markdownFilePaths)
+                        {
+                            await using var inputStream = File.OpenRead(markdownFilePath);
+                            await inputStream.CopyToAsync(outputStream, cancellationToken);
+                            await outputStream.WriteAsync("\n"u8.ToArray(), cancellationToken);
+
+                            File.Delete(markdownFilePath);
+                        }
+                    }
+
+                    logger.LogInformation("Generated combined markdown file: {file}", combinedMarkdownFilePath);
+
+                    var jsonFilePath = await informationExtractionService.ExtractInformationFromMarkdown(combinedMarkdownFilePath, appOptions.OutputDir, cancellationToken);
+
+                    logger.LogInformation("Generated JSON file: {file}", jsonFilePath);
+
+                    File.Move(combinedMarkdownFilePath, Path.Combine(appOptions.OutputDir, Path.GetFileName(combinedMarkdownFilePath)), overwrite: true);
+                    File.Move(pdfFilePath, Path.Combine(appOptions.OutputDir, Path.GetFileName(pdfFilePath)), overwrite: true);
+                }
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Analyzing documents V2 failed.");                
+                logger.LogError(exception, "Analyzing documents V2 failed.");
             }
 
             appLifetime.StopApplication();

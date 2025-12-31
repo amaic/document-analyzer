@@ -91,7 +91,7 @@ using var host = new HostBuilder()
 
         collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
         collection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
-        collection.AddTransient<IPdfGeneratorService, PdfGeneratorService>();
+        collection.AddTransient<IPdfProcessingService, PdfProcessingService>();
         collection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
         collection.AddTransient<IInformationExtractionService, InformationExtractionService>();
 

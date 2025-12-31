@@ -1,6 +1,6 @@
 namespace De.Amaic.Shared.Interfaces
 {
-    public interface IPdfGeneratorService
+    public interface IPdfProcessingService
     {
         /// <summary>
         /// Converts a PDF to a PNG.

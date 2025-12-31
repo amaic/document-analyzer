@@ -12,7 +12,7 @@ namespace Tests.Services
         public async Task PdfToPng_ShouldSucceed()
         {
             // Arrange
-            var (loggerMock, _) = TestHelpers.CreateLoggerMock<PdfGeneratorService>();
+            var (loggerMock, _) = TestHelpers.CreateLoggerMock<PdfProcessingService>();
 
             using var input = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tests.Resources.sample.pdf") ?? throw new InvalidDataException();
             
@@ -25,7 +25,7 @@ namespace Tests.Services
             }            
 
             // Act
-            IPdfGeneratorService pdfGeneratorService = new PdfGeneratorService(
+            IPdfProcessingService pdfGeneratorService = new PdfProcessingService(
                 loggerMock.Object
             );
 

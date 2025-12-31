@@ -4,6 +4,7 @@ namespace De.Amaic.Shared.Options
     {
         public const string SectionName = "App";
 
+        public bool CopyInputFilesToProcessingQueue { get; set; } = false;
         public bool ConvertPdfToMarkdown { get; set; } = false;
         public bool ExtractInformationFromMarkdown { get; set; } = false;
 
@@ -11,6 +12,8 @@ namespace De.Amaic.Shared.Options
         public string FileFilter { get; set; } = "*";
         public bool IncludeSubFolders { get; set; } = false;
 
+
+        public string ProcessingQueueDir { get; set; } = string.Empty;
 
         public string WorkingDir { get; set; } = string.Empty;        
 

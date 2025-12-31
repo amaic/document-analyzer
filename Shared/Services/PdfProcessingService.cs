@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 
 namespace De.Amaic.Shared.Services
 {
-    public class PdfGeneratorService(
-        ILogger<PdfGeneratorService> logger
-    ) : IPdfGeneratorService
+    public class PdfProcessingService(
+        ILogger<PdfProcessingService> logger
+    ) : IPdfProcessingService
     {
         public static string CreateFilePath(string outputDirPath, string pdfFilePath, int pageNumber)
         => Path.Combine(

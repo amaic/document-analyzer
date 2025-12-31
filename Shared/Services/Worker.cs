@@ -19,7 +19,7 @@ namespace De.Amaic.Shared.Services
             documentAnalyzerTaskSignal?.Cancel();
             documentAnalyzerTaskSignal = new CancellationTokenSource();
 
-            documentAnalyzer.AnalyzeDocuments(documentAnalyzerTaskSignal.Token);
+            documentAnalyzer.AnalyzeDocuments_V2(documentAnalyzerTaskSignal.Token);
 
             return Task.CompletedTask;
         }
