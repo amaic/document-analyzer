@@ -103,7 +103,7 @@ using var host = new HostBuilder()
             return new ChatClient(
                 openAiOptions.Ocr.Model,
                 new ApiKeyCredential(openAiOptions.ApiKey),
-                new OpenAI.OpenAIClientOptions()
+                new OpenAI.OpenAIClientOptions
                 {
                     Endpoint = new Uri(openAiOptions.BaseUrl),
                     RetryPolicy = new ClientRetryPolicy(0),
@@ -121,11 +121,12 @@ using var host = new HostBuilder()
             return new ChatClient(
                 openAiOptions.InformationExtraction.Model,
                 new ApiKeyCredential(openAiOptions.ApiKey),
-                new OpenAI.OpenAIClientOptions()
+                new OpenAI.OpenAIClientOptions
                 {
-                    Endpoint = new Uri(openAiOptions.BaseUrl)
-                }
-                )
+                    Endpoint = new Uri(openAiOptions.BaseUrl),
+                    RetryPolicy = new ClientRetryPolicy(0),
+                    NetworkTimeout = TimeSpan.FromSeconds(openAiOptions.NetworkTimeoutInSeconds)
+                })
                 .AsIChatClient();
         })
         .UseLogging();
