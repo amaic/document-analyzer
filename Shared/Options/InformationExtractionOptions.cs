@@ -38,19 +38,26 @@ namespace De.Amaic.Shared.Options
                         "items": [<replace with invoice items. properties of an item: "position","description","quantity","unit_price","total">],
                         "net_price": "<replace with invoice net price>",
                         "gross_price": "<replace with invoice gross price>",
-                        "vat": "<replace with invoice value added tax>"
+                        "vat": "<replace with invoice value added tax>",
+                        "currency": "<replace with currency of invoice>"
                     }
                 }
             - for any other "document_type" output must be:
                 {
-                    "document_type": "<replace with document type>"
+                    "document_type": "<replace with document type>",
+                    "properties": {
+                        "summary": "<replace with short summary of document>",
+                        "keywords": [<replace with keywords found in document (max 5)>]
+                    }
                 }
 
             Output all data as JSON. 
-            Date and time must follow ISO 8601 notation.
+            Texts must be in the original language of the document.
+            Date and time must be formatted according to ISO 8601 notation.
             If the time zone is not explicitly stated, deduce it from the language used.
-            Numbers must be in US format. 
-            Important: Return ONLY the JSON object, no preamble, no markdown blocks like ```json.            
+            Numbers must be formatted according to the US notation.
+            Currencies must use the ISO 4217 currency codes.
+            Important: Return only the JSON object, no preamble, no markdown blocks like ```json.            
             """;
     }
 }
