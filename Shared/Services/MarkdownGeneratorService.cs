@@ -11,7 +11,7 @@ namespace De.Amaic.Shared.Services
     public class MarkdownGeneratorService(
         ILogger<MarkdownGeneratorService> logger,
         IOptions<OpenAIOptions> openAiOptions,
-        [FromKeyedServices(Globals.ChatClient_Key_Ocr)] IChatClient chatClient
+        [FromKeyedServices(Globals.ChatClientKey_Ocr)] IChatClient chatClient
     ) : IMarkdownGeneratorService
     {
         public static string CreateFilePath(string outputDirPath, string pngFilePath)

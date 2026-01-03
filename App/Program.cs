@@ -12,7 +12,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using OpenAI.Chat;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -95,41 +94,55 @@ using var host = new HostBuilder()
         collection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
         collection.AddTransient<IInformationExtractionService, InformationExtractionService>();
 
+        new List<string>
+        {
+            Globals.ChatClientKey_Ocr
+            , Globals.ChatClientKey_InformationExtraction
+        }.ForEach(chatClientKey =>
+        {
+            collection
+            .AddKeyedChatClient(chatClientKey, serviceProvider =>
+            {
+                var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
+
+                return new OpenAI.Chat.ChatClient(
+                    chatClientKey switch
+                    {
+                        Globals.ChatClientKey_Ocr => openAiOptions.Ocr.Model,
+                        Globals.ChatClientKey_InformationExtraction => openAiOptions.InformationExtraction.Model,
+                        _ => throw new InvalidOperationException($"Unknown ChatClient key: {chatClientKey}")
+                    },
+                    new ApiKeyCredential(openAiOptions.ApiKey),
+                    new OpenAI.OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(openAiOptions.BaseUrl),
+                        RetryPolicy = new ClientRetryPolicy(0),
+                        NetworkTimeout = TimeSpan.FromSeconds(openAiOptions.NetworkTimeoutInSeconds)
+                    })
+                    .AsIChatClient();
+            })
+            .UseLogging()
+            .UseOpenTelemetry();
+        });
+
         collection
-        .AddKeyedChatClient(Globals.ChatClient_Key_Ocr, serviceProvider =>
+        .AddKeyedEmbeddingGenerator(Globals.EmbeddingGeneratorKey, serviceProvider =>
         {
             var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
 
-            return new ChatClient(
-                openAiOptions.Ocr.Model,
+            return new OpenAI.Embeddings.EmbeddingClient(
+                openAiOptions.Embedding.Model,
                 new ApiKeyCredential(openAiOptions.ApiKey),
                 new OpenAI.OpenAIClientOptions
                 {
                     Endpoint = new Uri(openAiOptions.BaseUrl),
                     RetryPolicy = new ClientRetryPolicy(0),
                     NetworkTimeout = TimeSpan.FromSeconds(openAiOptions.NetworkTimeoutInSeconds)
-                })
-                .AsIChatClient();
-        })
-        .UseLogging();
+                }
+            )
+            .AsIEmbeddingGenerator();
+        });
 
-        collection
-        .AddKeyedChatClient(Globals.ChatClient_Key_InformationExtraction, serviceProvider =>
-        {
-            var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
-
-            return new ChatClient(
-                openAiOptions.InformationExtraction.Model,
-                new ApiKeyCredential(openAiOptions.ApiKey),
-                new OpenAI.OpenAIClientOptions
-                {
-                    Endpoint = new Uri(openAiOptions.BaseUrl),
-                    RetryPolicy = new ClientRetryPolicy(0),
-                    NetworkTimeout = TimeSpan.FromSeconds(openAiOptions.NetworkTimeoutInSeconds)
-                })
-                .AsIChatClient();
-        })
-        .UseLogging();
 
         collection.AddHostedService<Worker>();
     })

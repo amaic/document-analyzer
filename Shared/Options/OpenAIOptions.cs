@@ -12,5 +12,7 @@ namespace De.Amaic.Shared.Options
         public OcrOptions Ocr { get; set; } = new();
 
         public InformationExtractionOptions InformationExtraction { get; set; } = new();
+
+        public EmbeddingOptions Embedding { get; set; } = new();
     }
 }

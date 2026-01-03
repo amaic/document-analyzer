@@ -12,7 +12,7 @@ namespace De.Amaic.Shared.Services
     public partial class InformationExtractionService(
         ILogger<InformationExtractionService> logger,
         IOptions<OpenAIOptions> openAIOptions,
-        [FromKeyedServices(Globals.ChatClient_Key_InformationExtraction)] IChatClient chatClient
+        [FromKeyedServices(Globals.ChatClientKey_InformationExtraction)] IChatClient chatClient
     ) : IInformationExtractionService
     {
         public static string CreateFilePath(string outputDirPath, string markdownFilePath)
