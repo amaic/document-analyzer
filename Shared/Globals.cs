@@ -8,7 +8,6 @@ namespace De.Amaic.Shared
 
         public const string ChatClientKey_Ocr = "Ocr";
         public const string ChatClientKey_InformationExtraction = "InformationExtraction";
-        public const string EmbeddingGeneratorKey = "Embedding";
 
         public const string TracerProviderSourceName = "De.Amaic.Shared";
         public static readonly ActivitySource TracerProviderSource = new(TracerProviderSourceName);

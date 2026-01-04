@@ -12,6 +12,7 @@ namespace De.Amaic.Shared.Services
         IPdfProcessingService pdfGeneratorService,
         IMarkdownGeneratorService markdownGeneratorService,
         IInformationExtractionService informationExtractionService,
+        IEmbeddingGeneratorService embeddingGeneratorService,
         IHostApplicationLifetime appLifetime
     ) : IDocumentAnalyzer
     {
@@ -154,8 +155,8 @@ namespace De.Amaic.Shared.Services
                     logger.LogInformation("Copying input files to processing queue.");
 
                     var sourceFilePaths = Directory.EnumerateFiles(
-                        appOptions.InputDir, 
-                        appOptions.FileFilter, 
+                        appOptions.InputDir,
+                        appOptions.FileFilter,
                         appOptions.IncludeSubFolders ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly
                         );
                     foreach (var sourceFilePath in sourceFilePaths)

@@ -16,6 +16,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Qdrant.Client;
 
 var appInfo = AppInfo.GetAppInfo<Program>();
 
@@ -54,6 +55,7 @@ using var host = new HostBuilder()
         collection.Configure<AppOptions>(context.Configuration.GetSection(AppOptions.SectionName));
         collection.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
         collection.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
+        collection.Configure<QdrantOptions>(context.Configuration.GetSection(QdrantOptions.SectionName));
 
         // https://www.nuget.org/packages/Microsoft.Extensions.Http
         collection.AddHttpClient(Globals.HttpClientFactory_OpenAIClient, (provider, client) =>
@@ -88,12 +90,6 @@ using var host = new HostBuilder()
             .AddOtlpExporter(x => x.ConfigureExporter(context.Configuration));
         });
 
-        collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
-        collection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
-        collection.AddTransient<IPdfProcessingService, PdfProcessingService>();
-        collection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
-        collection.AddTransient<IInformationExtractionService, InformationExtractionService>();
-
         new List<string>
         {
             Globals.ChatClientKey_Ocr
@@ -126,7 +122,7 @@ using var host = new HostBuilder()
         });
 
         collection
-        .AddKeyedEmbeddingGenerator(Globals.EmbeddingGeneratorKey, serviceProvider =>
+        .AddEmbeddingGenerator(serviceProvider =>
         {
             var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
 
@@ -143,6 +139,25 @@ using var host = new HostBuilder()
             .AsIEmbeddingGenerator();
         });
 
+        collection
+        .AddQdrantVectorStore(serviceProvider =>
+        {
+            var qdrantOptions = serviceProvider.GetRequiredService<IOptions<QdrantOptions>>().Value;
+            
+            return new QdrantClient(qdrantOptions.Host, grpcTimeout: TimeSpan.FromSeconds(qdrantOptions.GrpcTimeoutInSeconds));
+        });
+
+        // collection
+        // .AddQdrantCollection(
+
+        // );
+
+        // collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
+        collection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
+        collection.AddTransient<IPdfProcessingService, PdfProcessingService>();
+        collection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
+        collection.AddTransient<IInformationExtractionService, InformationExtractionService>();
+        collection.AddTransient<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
 
         collection.AddHostedService<Worker>();
     })
