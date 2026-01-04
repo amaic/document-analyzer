@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace De.Amaic.Shared.DocumentModels
 {
-    public class Email : DocumentBase
+    public class Email : DocumentModelBase
     {
         [JsonPropertyName("datetime")]
         public DateTimeOffset DateTime { get; set; }

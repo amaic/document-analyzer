@@ -70,7 +70,7 @@ namespace De.Amaic.Shared.Services
                 responseText = match.Groups["json"].Value.Trim();
             }
 
-            var document = JsonSerializer.Deserialize<DocumentBase>(responseText) ?? throw new InvalidCastException("Deserialized document is null");
+            var document = JsonSerializer.Deserialize<DocumentModelBase>(responseText) ?? throw new InvalidCastException("Deserialized document is null");
             document.DocumentIdentifier = documentIdentifier;
             var json = JsonSerializer.Serialize(document, new JsonSerializerOptions { WriteIndented = true });
 

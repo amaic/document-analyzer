@@ -3,9 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace De.Amaic.Shared.DocumentModels
 {
-    public class DocumentModelConverter : JsonConverter<DocumentBase>
+    public class DocumentModelConverter : JsonConverter<DocumentModelBase>
     {
-        public override DocumentBase? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override DocumentModelBase? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using var jsonDocument = JsonDocument.ParseValue(ref reader);
 
@@ -20,10 +20,10 @@ namespace De.Amaic.Shared.DocumentModels
                 _ => typeof(Others)
             };
 
-            return (DocumentBase?)JsonSerializer.Deserialize(jsonDocument.RootElement.GetRawText(), targetType, options);
+            return (DocumentModelBase?)JsonSerializer.Deserialize(jsonDocument.RootElement.GetRawText(), targetType, options);
         }
 
-        public override void Write(Utf8JsonWriter writer, DocumentBase value, JsonSerializerOptions options)
+        public override void Write(Utf8JsonWriter writer, DocumentModelBase value, JsonSerializerOptions options)
         {
             JsonSerializer.Serialize(writer, (object)value, options);
         }

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace De.Amaic.Shared.DocumentModels
 {
     [JsonConverter(typeof(DocumentModelConverter))]
-    public class DocumentBase
+    public class DocumentModelBase
     {
         [JsonPropertyName("document_type")]
         public string DocumentType { get; set; } = string.Empty;

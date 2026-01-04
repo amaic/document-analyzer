@@ -14,7 +14,7 @@ namespace Tests.Serialization
             using var emailJson = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tests.Resources.email.json") ?? throw new InvalidDataException();
 
             // Act
-            var result = await JsonSerializer.DeserializeAsync<DocumentBase>(emailJson);
+            var result = await JsonSerializer.DeserializeAsync<DocumentModelBase>(emailJson);
 
             // Assert
             var email = result.Should().BeOfType<Email>().Subject;
@@ -36,7 +36,7 @@ namespace Tests.Serialization
             using var invoiceJson = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tests.Resources.invoice.json") ?? throw new InvalidDataException();
 
             // Act
-            var result = await JsonSerializer.DeserializeAsync<DocumentBase>(invoiceJson);
+            var result = await JsonSerializer.DeserializeAsync<DocumentModelBase>(invoiceJson);
 
             // Assert
             var invoice = result.Should().BeOfType<Invoice>().Subject;
@@ -77,7 +77,7 @@ namespace Tests.Serialization
             using var storyJson = Assembly.GetExecutingAssembly().GetManifestResourceStream("Tests.Resources.story.json") ?? throw new InvalidDataException();
 
             // Act
-            var result = await JsonSerializer.DeserializeAsync<DocumentBase>(storyJson);
+            var result = await JsonSerializer.DeserializeAsync<DocumentModelBase>(storyJson);
 
             // Assert
             var others = result.Should().BeOfType<Others>().Subject;

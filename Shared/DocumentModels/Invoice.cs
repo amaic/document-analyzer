@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace De.Amaic.Shared.DocumentModels
 {
-    public class Invoice : DocumentBase
+    public class Invoice : DocumentModelBase
     {
         [JsonPropertyName("invoice_date")]
         public DateTimeOffset InvoiceDate { get; set; }
