@@ -5,6 +5,7 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
+    network_mode: host
     volumes:
       - ..:/workspace:cached
     command: sleep 365d
