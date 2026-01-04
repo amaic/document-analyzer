@@ -4,6 +4,6 @@ namespace De.Amaic.Shared.Interfaces
     {
         Task<string> ExtractInformationFromMarkdown(string markdownFilePath, string outputDirPath, CancellationToken cancellationToken);
 
-        Task ExtractInformationFromMarkdown(Stream input, Stream output, CancellationToken cancellationToken);
+        Task ExtractInformationFromMarkdown(Stream input, string documentIdentifier, Stream output, CancellationToken cancellationToken);
     }
 }

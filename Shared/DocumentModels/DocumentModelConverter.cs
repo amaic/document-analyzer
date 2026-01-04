@@ -25,7 +25,7 @@ namespace De.Amaic.Shared.DocumentModels
 
         public override void Write(Utf8JsonWriter writer, DocumentBase value, JsonSerializerOptions options)
         {
-            JsonSerializer.Serialize(writer, value, options);
+            JsonSerializer.Serialize(writer, (object)value, options);
         }
     }
 }

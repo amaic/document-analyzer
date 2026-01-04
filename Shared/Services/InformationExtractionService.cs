@@ -1,5 +1,7 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using De.Amaic.Shared.DocumentModels;
 using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
 using Microsoft.Extensions.AI;
@@ -15,10 +17,13 @@ namespace De.Amaic.Shared.Services
         [FromKeyedServices(Globals.ChatClientKey_InformationExtraction)] IChatClient chatClient
     ) : IInformationExtractionService
     {
+        public static string GetDocumentIdentifier(string markdownFilePath)
+        => Path.GetFileNameWithoutExtension(markdownFilePath);
+
         public static string CreateFilePath(string outputDirPath, string markdownFilePath)
         => Path.Combine(
             outputDirPath,
-            Path.GetFileNameWithoutExtension(markdownFilePath) + ".json"
+            GetDocumentIdentifier(markdownFilePath) + ".json"
             );
 
         public async Task<string> ExtractInformationFromMarkdown(string markdownFilePath, string outputDirPath, CancellationToken cancellationToken)
@@ -27,16 +32,17 @@ namespace De.Amaic.Shared.Services
             if (Directory.Exists(outputDirPath) == false) throw new DirectoryNotFoundException(outputDirPath);
 
             var outputFilePath = CreateFilePath(outputDirPath, markdownFilePath);
+            var documentIdentifier = GetDocumentIdentifier(markdownFilePath);
 
             using var input = new FileStream(markdownFilePath, FileMode.Open, FileAccess.Read);
             using var output = new FileStream(outputFilePath, FileMode.Create, FileAccess.Write);
 
-            await ExtractInformationFromMarkdown(input, output, cancellationToken);
+            await ExtractInformationFromMarkdown(input, documentIdentifier, output, cancellationToken);
 
             return outputFilePath;
         }
 
-        public async Task ExtractInformationFromMarkdown(Stream input, Stream output, CancellationToken cancellationToken)
+        public async Task ExtractInformationFromMarkdown(Stream input, string documentIdentifier, Stream output, CancellationToken cancellationToken)
         {
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(ExtractInformationFromMarkdown));
 
@@ -49,20 +55,26 @@ namespace De.Amaic.Shared.Services
 
             var response = await chatClient.GetResponseAsync(message, cancellationToken: cancellationToken);
 
-            await output.WriteAsync(Encoding.UTF8.GetBytes(CleanupResponseText(response.Text)), cancellationToken);
+            var json = PrepareResponseText(response.Text, documentIdentifier);
+
+            await output.WriteAsync(Encoding.UTF8.GetBytes(json), cancellationToken);
         }
 
-        private static string CleanupResponseText(string responseText)
+        private static string PrepareResponseText(string responseText, string documentIdentifier)
         {
             responseText = ThinkBlock().Replace(responseText, string.Empty).Trim();
-            
+
             var match = MarkdownJsonCodeBlock().Match(responseText);
             if (match.Success)
             {
                 responseText = match.Groups["json"].Value.Trim();
             }
 
-            return responseText;
+            var document = JsonSerializer.Deserialize<DocumentBase>(responseText) ?? throw new InvalidCastException("Deserialized document is null");
+            document.DocumentIdentifier = documentIdentifier;
+            var json = JsonSerializer.Serialize(document, new JsonSerializerOptions { WriteIndented = true });
+
+            return json;
         }
 
         [GeneratedRegex("^<think>.*?<\\/think>\\s*", RegexOptions.Singleline)]
