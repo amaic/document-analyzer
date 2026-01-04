@@ -49,16 +49,16 @@ using var host = new HostBuilder()
         .AddEnvironmentVariables(prefix: "App_")
         .AddCommandLine(args);
     })
-    .ConfigureServices((context, collection) =>
+    .ConfigureServices((context, serviceCollection) =>
     {
         // https://learn.microsoft.com/en-us/dotnet/core/extensions/options
-        collection.Configure<AppOptions>(context.Configuration.GetSection(AppOptions.SectionName));
-        collection.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
-        collection.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
-        collection.Configure<QdrantOptions>(context.Configuration.GetSection(QdrantOptions.SectionName));
+        serviceCollection.Configure<AppOptions>(context.Configuration.GetSection(AppOptions.SectionName));
+        serviceCollection.Configure<OtelOptions>(context.Configuration.GetSection(OtelOptions.SectionName));
+        serviceCollection.Configure<OpenAIOptions>(context.Configuration.GetSection(OpenAIOptions.SectionName));
+        serviceCollection.Configure<QdrantOptions>(context.Configuration.GetSection(QdrantOptions.SectionName));
 
         // https://www.nuget.org/packages/Microsoft.Extensions.Http
-        collection.AddHttpClient(Globals.HttpClientFactory_OpenAIClient, (provider, client) =>
+        serviceCollection.AddHttpClient(Globals.HttpClientFactory_OpenAIClient, (provider, client) =>
         {
             var openAIOptions = provider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
 
@@ -66,7 +66,7 @@ using var host = new HostBuilder()
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {openAIOptions.ApiKey}");
         });
 
-        collection
+        serviceCollection
         .AddOpenTelemetry()
         .ConfigureResource(x => x.SetResourceBuilder(sharedOtelResourceBuilder))
         .WithTracing(builder =>
@@ -96,7 +96,7 @@ using var host = new HostBuilder()
             , Globals.ChatClientKey_InformationExtraction
         }.ForEach(chatClientKey =>
         {
-            collection
+            serviceCollection
             .AddKeyedChatClient(chatClientKey, serviceProvider =>
             {
                 var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
@@ -121,7 +121,7 @@ using var host = new HostBuilder()
             .UseOpenTelemetry();
         });
 
-        collection
+        serviceCollection
         .AddEmbeddingGenerator(serviceProvider =>
         {
             var openAiOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value;
@@ -139,7 +139,7 @@ using var host = new HostBuilder()
             .AsIEmbeddingGenerator();
         });
 
-        collection
+        serviceCollection
         .AddQdrantVectorStore(serviceProvider =>
         {
             var qdrantOptions = serviceProvider.GetRequiredService<IOptions<QdrantOptions>>().Value;
@@ -147,19 +147,13 @@ using var host = new HostBuilder()
             return new QdrantClient(qdrantOptions.Host, grpcTimeout: TimeSpan.FromSeconds(qdrantOptions.GrpcTimeoutInSeconds));
         });
 
-        // collection
-        // .AddQdrantCollection(
+        serviceCollection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
+        serviceCollection.AddTransient<IPdfProcessingService, PdfProcessingService>();
+        serviceCollection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
+        serviceCollection.AddTransient<IInformationExtractionService, InformationExtractionService>();
+        serviceCollection.AddTransient<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
 
-        // );
-
-        // collection.AddTransient<IOpenAIEndpoints, OpenAIEndpoints>();
-        collection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
-        collection.AddTransient<IPdfProcessingService, PdfProcessingService>();
-        collection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
-        collection.AddTransient<IInformationExtractionService, InformationExtractionService>();
-        collection.AddTransient<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
-
-        collection.AddHostedService<Worker>();
+        serviceCollection.AddHostedService<Worker>();
     })
     .Build();
 
