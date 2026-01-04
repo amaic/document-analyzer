@@ -2,34 +2,32 @@ First identify "document_type".
 Then generate JSON output.
 All generated outputs must contain property "document_type".
 Additional properties if "document_type" is:
-- "email": 
-    "datetime": "<replace with datetime of email>"
-    "from": {
-        "displayname": "<replace with displayname of sender or NULL if undefined>",
-        "email_address": "<replace with email address of sender>"
-    }
-    "to": {
-        "displayname": "<replace with displayname of recipient or NULL if undefined>",
-        "email_address": "<replace with email address of recipient>"
-    }
-    "subject": "<replace with subject of email>"
-    "keywords": [<replace with keywords found in message (max 5)>]
+- "email" then include: 
+    "datetime": datetime of email (datetime)
+    "from": complex type with these properties:
+        "displayname": displayname of sender (text or NULL if undefined)
+        "email_address": email address of sender (text)                
+    "to": complex type with these properties:
+        "displayname": displayname of recipient (text or NULL if undefined)
+        "email_address": email address of recipient (text)
+    "subject": subject of email (text)
+    "keywords": keywords found in message (max 10) (text array)
 
-- "invoice": 
-    "datetime": "<replace with datetime of invoice>"
-    "invoice_number": "<replace with invoice number>"
-    "customer_number": "<replace with customer number>"
-    "issuer": "<replace with address of invoice issuer>"
-    "recipient": "<replace with address of invoice recipient>"
-    "items": [<replace with invoice items. properties of an item: "position","description","quantity","unit_price","total">],
-    "net_price": "<replace with invoice net price>"
-    "gross_price": "<replace with invoice gross price>"
-    "vat": "<replace with invoice value added tax>"
-    "currency": "<replace with currency of invoice>"
+- "invoice" then include: 
+    "invoice_date": invoice date (datetime)
+    "invoice_number": invoice number (text)
+    "customer_number": customer number (text)
+    "issuer": address of invoice issuer (text)
+    "recipient": address of invoice recipient (text)
+    "items": invoice items. properties of an item: "position" (text),"description" (text),"quantity" (decimal),"unit_price" (decimal),"total" (decimal)
+    "net_price": invoice net price (decimal)
+    "gross_price": invoice gross price (decimal)
+    "vat": value added tax (decimal)
+    "currency": currency of invoice (text)
 
-- for any other "document_type":
-    "summary": "<replace with short summary of document>"
-    "keywords": [<replace with keywords found in document (max 5)>]
+- for any other "document_type" include:
+    "summary": short summary of document (text)
+    "keywords": keywords found in document (max 10) (text array)
 
 Texts must be in the original language of the document.
 Date and time must be formatted according to ISO 8601 notation.
