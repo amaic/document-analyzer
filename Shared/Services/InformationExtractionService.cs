@@ -55,11 +55,20 @@ namespace De.Amaic.Shared.Services
         private static string CleanupResponseText(string responseText)
         {
             responseText = ThinkBlock().Replace(responseText, string.Empty).Trim();
+            
+            var match = MarkdownJsonCodeBlock().Match(responseText);
+            if (match.Success)
+            {
+                responseText = match.Groups["json"].Value.Trim();
+            }
 
             return responseText;
         }
 
-        [GeneratedRegex("^<think>.*<\\/think>\\s*", RegexOptions.Singleline)]
+        [GeneratedRegex("^<think>.*?<\\/think>\\s*", RegexOptions.Singleline)]
         private static partial Regex ThinkBlock();
+
+        [GeneratedRegex("```(json|JSON)(?<json>.*?)```", RegexOptions.Singleline)]
+        private static partial Regex MarkdownJsonCodeBlock();
     }
 }
