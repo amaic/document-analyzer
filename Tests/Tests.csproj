@@ -29,6 +29,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\sample.pdf" />
     <EmbeddedResource Include="Resources\sample.png" />
+    <EmbeddedResource Include="Resources\invoice.json" />
+    <EmbeddedResource Include="Resources\email.json" />
+    <EmbeddedResource Include="Resources\story.json" />
   </ItemGroup>
   
 </Project>
