@@ -150,6 +150,9 @@ namespace De.Amaic.Shared.Services
 
             try
             {
+                // await embeddingGeneratorService.GenerateEmbedding("/workspace/data/output/Beispielrechnung.json", cancellationToken);
+
+
                 if (appOptions.CopyInputFilesToProcessingQueue)
                 {
                     logger.LogInformation("Copying input files to processing queue.");

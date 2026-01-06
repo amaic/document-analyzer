@@ -17,7 +17,7 @@ namespace De.Amaic.Shared.DocumentModels
             {
                 "invoice" => typeof(Invoice),
                 "email" => typeof(Email),
-                _ => typeof(Others)
+                _ => typeof(Miscellaneous)
             };
 
             return (DocumentModelBase?)JsonSerializer.Deserialize(jsonDocument.RootElement.GetRawText(), targetType, options);

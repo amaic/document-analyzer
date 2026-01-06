@@ -13,17 +13,18 @@ namespace De.Amaic.Shared.Services
 {
     public partial class InformationExtractionService(
         ILogger<InformationExtractionService> logger,
-        IOptions<OpenAIOptions> openAIOptions,
+        IOptions<OpenAIOptions> openAIOptionsWrapper,
+        IGuidProvider guidProvider,
         [FromKeyedServices(Globals.ChatClientKey_InformationExtraction)] IChatClient chatClient
     ) : IInformationExtractionService
     {
-        public static string GetDocumentIdentifier(string markdownFilePath)
+        public static string GetDocumentName(string markdownFilePath)
         => Path.GetFileNameWithoutExtension(markdownFilePath);
 
         public static string CreateFilePath(string outputDirPath, string markdownFilePath)
         => Path.Combine(
             outputDirPath,
-            GetDocumentIdentifier(markdownFilePath) + ".json"
+            GetDocumentName(markdownFilePath) + ".json"
             );
 
         public async Task<string> ExtractInformationFromMarkdown(string markdownFilePath, string outputDirPath, CancellationToken cancellationToken)
@@ -32,35 +33,35 @@ namespace De.Amaic.Shared.Services
             if (Directory.Exists(outputDirPath) == false) throw new DirectoryNotFoundException(outputDirPath);
 
             var outputFilePath = CreateFilePath(outputDirPath, markdownFilePath);
-            var documentIdentifier = GetDocumentIdentifier(markdownFilePath);
+            var documentName = GetDocumentName(markdownFilePath);
 
             using var input = new FileStream(markdownFilePath, FileMode.Open, FileAccess.Read);
             using var output = new FileStream(outputFilePath, FileMode.Create, FileAccess.Write);
 
-            await ExtractInformationFromMarkdown(input, documentIdentifier, output, cancellationToken);
+            await ExtractInformationFromMarkdown(input, documentName, output, cancellationToken);
 
             return outputFilePath;
         }
 
-        public async Task ExtractInformationFromMarkdown(Stream input, string documentIdentifier, Stream output, CancellationToken cancellationToken)
+        public async Task ExtractInformationFromMarkdown(Stream input, string documentName, Stream output, CancellationToken cancellationToken)
         {
             logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(ExtractInformationFromMarkdown));
 
             using var reader = new StreamReader(input, Encoding.UTF8, leaveOpen: true);
             var markdown = await reader.ReadToEndAsync(cancellationToken);
 
-            var prompt = openAIOptions.Value.InformationExtraction.Prompt;
+            var prompt = openAIOptionsWrapper.Value.InformationExtraction.Prompt;
 
             var message = new ChatMessage(ChatRole.User, $"{prompt}\n\nDOCUMENT CONTENT:\n\"{markdown}\"\n/no_think");
 
             var response = await chatClient.GetResponseAsync(message, cancellationToken: cancellationToken);
 
-            var json = PrepareResponseText(response.Text, documentIdentifier);
+            var json = PrepareResponseText(response.Text, documentName);
 
             await output.WriteAsync(Encoding.UTF8.GetBytes(json), cancellationToken);
         }
 
-        private static string PrepareResponseText(string responseText, string documentIdentifier)
+        private string PrepareResponseText(string responseText, string documentName)
         {
             responseText = ThinkBlock().Replace(responseText, string.Empty).Trim();
 
@@ -71,7 +72,8 @@ namespace De.Amaic.Shared.Services
             }
 
             var document = JsonSerializer.Deserialize<DocumentModelBase>(responseText) ?? throw new InvalidCastException("Deserialized document is null");
-            document.DocumentIdentifier = documentIdentifier;
+            document.DocumentIdentifier = guidProvider.NewGuid();
+            document.DocumentName = documentName;
             var json = JsonSerializer.Serialize(document, new JsonSerializerOptions { WriteIndented = true });
 
             return json;

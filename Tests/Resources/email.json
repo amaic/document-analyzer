@@ -1,14 +1,23 @@
 {
-    "document_type": "email",
-    "datetime": "2025-12-29T00:00:00+01:00",
-    "from": {
-        "displayname": "Alexander Müller",
-        "email_address": "alexander.mueller@example.com"
-    },
-    "to": {
-        "displayname": null,
-        "email_address": "schneider@firma-consult.de"
-    },
-    "subject": "Rückfrage zum Projektstatus und weiteren Vorgehen",
-    "keywords": ["Projektstatus", "Vorgehen", "Meilensteine", "Zeitplan", "Abstimmungsgespräch", "Zusammenarbeit"]
+  "datetime": "2025-12-29T00:00:00+01:00",
+  "from": {
+    "displayname": "Alexander M\u00FCller",
+    "email_address": "alexander.mueller@example.com"
+  },
+  "to": {
+    "displayname": null,
+    "email_address": "schneider@firma-consult.de"
+  },
+  "subject": "R\u00FCckfrage zum Projektstatus und weiteren Vorgehen",
+  "keywords": [
+    "Projektstatus",
+    "Meilensteine",
+    "Zeitplan",
+    "Abstimmungsgespr\u00E4ch",
+    "Kommunikation",
+    "Zusammenarbeit"
+  ],
+  "document_type": "email",
+  "document_identifier": "c48a4c80-65ba-461e-9087-e15ea65a96d0",
+  "document_name": "Beispiel E-Mail"
 }

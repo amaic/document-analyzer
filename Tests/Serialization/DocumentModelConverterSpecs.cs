@@ -19,14 +19,15 @@ namespace Tests.Serialization
             // Assert
             var email = result.Should().BeOfType<Email>().Subject;
             email.DocumentType.Should().Be("email");
-            email.DocumentIdentifier.Should().BeEmpty();
+            email.DocumentName.Should().Be("Beispiel E-Mail");
+            email.DocumentIdentifier.Should().Be("c48a4c80-65ba-461e-9087-e15ea65a96d0");
             email.DateTime.Should().Be(DateTimeOffset.Parse("2025-12-29T00:00:00+01:00"));
             email.From.Displayname.Should().Be("Alexander Müller");
             email.From.EmailAddress.Should().Be("alexander.mueller@example.com");
             email.To.Displayname.Should().BeNull();
             email.To.EmailAddress.Should().Be("schneider@firma-consult.de");
             email.Subject.Should().Be("Rückfrage zum Projektstatus und weiteren Vorgehen");
-            email.Keywords.Should().BeEquivalentTo(["Projektstatus", "Vorgehen", "Meilensteine", "Zeitplan", "Abstimmungsgespräch", "Zusammenarbeit"]);
+            email.Keywords.Should().BeEquivalentTo(["Projektstatus", "Meilensteine", "Zeitplan", "Abstimmungsgespräch", "Kommunikation", "Zusammenarbeit"]);
         }
 
         [Fact]
@@ -41,7 +42,8 @@ namespace Tests.Serialization
             // Assert
             var invoice = result.Should().BeOfType<Invoice>().Subject;
             invoice.DocumentType.Should().Be("invoice");
-            invoice.DocumentIdentifier.Should().BeEmpty();
+            invoice.DocumentName.Should().Be("Beispielrechnung");
+            invoice.DocumentIdentifier.Should().Be("c8f2be0d-590a-4836-8abd-31186ac7761f");
             invoice.InvoiceDate.Should().Be(DateTimeOffset.Parse("2025-12-29T00:00:00+01:00"));
             invoice.InvoiceNumber.Should().Be("2025-1047");
             invoice.CustomerNumber.Should().Be("58721");
@@ -69,7 +71,6 @@ namespace Tests.Serialization
             invoice.Items[2].Total.Should().Be(80.0m);
         }
 
-
         [Fact]
         public async Task Json_others_should_deserialize_correctly()
         {
@@ -80,21 +81,22 @@ namespace Tests.Serialization
             var result = await JsonSerializer.DeserializeAsync<DocumentModelBase>(storyJson);
 
             // Assert
-            var others = result.Should().BeOfType<Others>().Subject;
+            var others = result.Should().BeOfType<Miscellaneous>().Subject;
             others.DocumentType.Should().Be("story");
-            others.DocumentIdentifier.Should().BeEmpty();
-            others.Summary.Should().Be("Clara wandert durch die Felder und erreicht ein kleines Dorf, in dem sie sich neuen Möglichkeiten öffnet. Mit jeder Bewegung ihrer Füße nähert sie sich nicht nur einer Unterkunft, sondern auch der Auseinandersetzung mit sich selbst.");
+            others.DocumentName.Should().Be("Beispieldokument");
+            others.DocumentIdentifier.Should().Be("349757f1-bc91-45c6-ac03-096923e62cc9");
+            others.Summary.Should().Be("Clara ist auf einer Reise ohne klare Richtung, getrieben von der Suche nach Antworten und innem Frieden. Auf ihrem Weg zum Dorf trifft sie auf Menschen, die ihr leises Willkommen senden. Schlie\u00DFlich betritt sie ein Gasthaus in der Hoffnung auf einen Moment des Abschlusses, bevor sie ihre Reise fortsetzt.");
             others.Keywords.Should().BeEquivalentTo([
-                "Clara",
-                "Wandern",
+                "Reise",
                 "Dorf",
-                "Erinnerung",
-                "Bruder",
-                "Spannung",
                 "Fluss",
                 "Gasthaus",
-                "Neubeginn",
-                "Selbstfindung"
+                "Erinnerung",
+                "Entscheidung",
+                "Bruder",
+                "Kindheit",
+                "Nebel",
+                "Wärme"
             ]);
         }
     }

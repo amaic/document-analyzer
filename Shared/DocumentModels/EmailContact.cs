@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace De.Amaic.Shared.DocumentModels
 {
-    public class Contact
+    public class EmailContact
     {
         [JsonPropertyName("displayname")]
         public string? Displayname { get; set; }

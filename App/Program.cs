@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.VectorData;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -143,10 +144,27 @@ using var host = new HostBuilder()
         .AddQdrantVectorStore(serviceProvider =>
         {
             var qdrantOptions = serviceProvider.GetRequiredService<IOptions<QdrantOptions>>().Value;
-            
+
             return new QdrantClient(qdrantOptions.Host, grpcTimeout: TimeSpan.FromSeconds(qdrantOptions.GrpcTimeoutInSeconds));
         });
 
+        serviceCollection
+        .AddSingleton(
+            typeof(VectorStoreCollection<object, Dictionary<string, object>>),
+            serviceProvider =>
+            {
+                var embeddingOptions = serviceProvider.GetRequiredService<IOptions<OpenAIOptions>>().Value.Embedding;
+                var qdrantOptions = serviceProvider.GetRequiredService<IOptions<QdrantOptions>>().Value;
+                var vectorStore = serviceProvider.GetRequiredService<VectorStore>();
+
+                return vectorStore.GetDynamicCollection(
+                    qdrantOptions.CollectionName,
+                    De.Amaic.Shared.CollectionSchemes.Document.GetDefinition(embeddingOptions.Dimension)
+                );
+            }
+        );
+
+        serviceCollection.AddSingleton<IGuidProvider, GuidProvider>();
         serviceCollection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
         serviceCollection.AddTransient<IPdfProcessingService, PdfProcessingService>();
         serviceCollection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();

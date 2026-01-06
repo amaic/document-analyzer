@@ -1,3 +1,5 @@
+using System.Text.Json;
+using De.Amaic.Shared.DocumentModels;
 using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
 using Microsoft.Extensions.AI;
@@ -7,32 +9,56 @@ using Microsoft.Extensions.VectorData;
 
 namespace De.Amaic.Shared.Services
 {
-    public class EmbeddingGeneratorService(
-        ILogger<EmbeddingGeneratorService> logger,
-        IOptions<OpenAIOptions> openAIOptionsWrapper,
-        IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
-        VectorStore vectorStore
-    ) : IEmbeddingGeneratorService
+    public class EmbeddingGeneratorService : IEmbeddingGeneratorService
     {
+        public EmbeddingGeneratorService(
+            ILogger<EmbeddingGeneratorService> logger,
+            IOptions<OpenAIOptions> openAIOptionsWrapper,
+            IGuidProvider guidProvider,
+            IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+            VectorStoreCollection<object, Dictionary<string, object>> documentCollection
+            )
+        {
+            _logger = logger;
+            _embeddingOptions = openAIOptionsWrapper.Value.Embedding;
+            _guidProvider = guidProvider;
+            _embeddingGenerator = embeddingGenerator;
+            _documentCollection = documentCollection;
+
+            _documentCollection.EnsureCollectionExistsAsync();
+        }
+
+        private readonly ILogger<EmbeddingGeneratorService> _logger;
+        private readonly EmbeddingOptions _embeddingOptions;
+        private readonly IGuidProvider _guidProvider;
+        private readonly IEmbeddingGenerator<string, Embedding<float>> _embeddingGenerator;
+        private readonly VectorStoreCollection<object, Dictionary<string, object>> _documentCollection;
+
         public async Task GenerateEmbedding(string jsonFilePath, CancellationToken cancellationToken)
         {
-            logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(GenerateEmbedding));
+            _logger.LogDebug(LogMessages.Info.EnteringMethod, nameof(GenerateEmbedding));
 
             if (File.Exists(jsonFilePath) == false) throw new FileNotFoundException(jsonFilePath);
 
-            var embeddingOptions = openAIOptionsWrapper.Value.Embedding;
+            var jsonFile = File.OpenRead(jsonFilePath);
 
-            var input = await File.ReadAllTextAsync(jsonFilePath, cancellationToken);
+            var document = await JsonSerializer.DeserializeAsync<DocumentModelBase>(jsonFile, cancellationToken: cancellationToken)
+                           ?? throw new InvalidOperationException($"Failed to deserialize document model from file {jsonFilePath}.");
 
-            var embedding = await embeddingGenerator.GenerateAsync(input, cancellationToken: cancellationToken);
+            var content = document.GetContent();
 
-            if (embedding.Dimensions != embeddingOptions.Dimension)
+            var embedding = await _embeddingGenerator.GenerateAsync(content, cancellationToken: cancellationToken);
+            if (embedding.Dimensions != _embeddingOptions.Dimension)
+                throw new InvalidOperationException($"Generated embedding dimension {embedding.Dimensions} does not match expected dimension {_embeddingOptions.Dimension}.");
+
+            var propertyValues = document.GetPropertyValues().Concat(new Dictionary<string, object>
             {
-                throw new InvalidOperationException($"Generated embedding dimension {embedding.Dimensions} does not match expected dimension {embeddingOptions.Dimension}.");
-            }
+                { "Id", _guidProvider.NewGuid() },
+                { "Vector", embedding.Vector }
+            })
+            .ToDictionary(x => x.Key, x => x.Value);
 
-            var test = await vectorStore.CollectionExistsAsync("test", cancellationToken);
-
+            await _documentCollection.UpsertAsync(propertyValues, cancellationToken);
         }
 
     }
