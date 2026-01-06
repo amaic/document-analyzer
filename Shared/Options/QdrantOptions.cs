@@ -8,6 +8,6 @@ namespace De.Amaic.Shared.Options
 
         public int GrpcTimeoutInSeconds { get; set; } = 3;
 
-        public string CollectionName { get; set; } = "AmaicDocuments";
+        public string CollectionName { get; set; } = "documents";
     }
 }

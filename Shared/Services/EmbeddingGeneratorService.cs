@@ -1,4 +1,5 @@
 using System.Text.Json;
+using De.Amaic.Shared.CollectionSchemes;
 using De.Amaic.Shared.DocumentModels;
 using De.Amaic.Shared.Interfaces;
 using De.Amaic.Shared.Options;
@@ -48,13 +49,13 @@ namespace De.Amaic.Shared.Services
             var content = document.GetContent();
 
             var embedding = await _embeddingGenerator.GenerateAsync(content, cancellationToken: cancellationToken);
-            if (embedding.Dimensions != _embeddingOptions.Dimension)
-                throw new InvalidOperationException($"Generated embedding dimension {embedding.Dimensions} does not match expected dimension {_embeddingOptions.Dimension}.");
+            if (embedding.Dimensions != _embeddingOptions.Dimensions)
+                throw new InvalidOperationException($"Generated embedding dimension {embedding.Dimensions} does not match expected dimension {_embeddingOptions.Dimensions}.");
 
             var propertyValues = document.GetPropertyValues().Concat(new Dictionary<string, object>
             {
-                { "Id", _guidProvider.NewGuid() },
-                { "Vector", embedding.Vector }
+                { DocumentPropertyName.Id, _guidProvider.NewGuid() },
+                { DocumentPropertyName.Vector, embedding.Vector }
             })
             .ToDictionary(x => x.Key, x => x.Value);
 

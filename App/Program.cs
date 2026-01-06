@@ -159,13 +159,13 @@ using var host = new HostBuilder()
 
                 return vectorStore.GetDynamicCollection(
                     qdrantOptions.CollectionName,
-                    De.Amaic.Shared.CollectionSchemes.Document.GetDefinition(embeddingOptions.Dimension)
+                    De.Amaic.Shared.CollectionSchemes.Document.GetCollectionDefinition(embeddingOptions.Dimensions)
                 );
             }
         );
 
         serviceCollection.AddSingleton<IGuidProvider, GuidProvider>();
-        serviceCollection.AddTransient<IDocumentAnalyzer, DocumentAnalyzer>();
+        serviceCollection.AddSingleton<IDocumentAnalyzer, DocumentAnalyzer>();
         serviceCollection.AddTransient<IPdfProcessingService, PdfProcessingService>();
         serviceCollection.AddTransient<IMarkdownGeneratorService, MarkdownGeneratorService>();
         serviceCollection.AddTransient<IInformationExtractionService, InformationExtractionService>();

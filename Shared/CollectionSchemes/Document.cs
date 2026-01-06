@@ -5,17 +5,24 @@ namespace De.Amaic.Shared.CollectionSchemes
 {
     public static class Document
     {
-        public static VectorStoreCollectionDefinition GetDefinition(int dimensions)
+        public static VectorStoreCollectionDefinition GetCollectionDefinition(int dimensions)
         => new()
         {
             Properties =
             [
-                new VectorStoreKeyProperty("Id", typeof(Guid)),
-                new VectorStoreVectorProperty("Vector", typeof(ReadOnlyMemory<float>), dimensions),
-
-                new VectorStoreDataProperty(nameof(DocumentModelBase.DocumentType), typeof(string)),
-                new VectorStoreDataProperty(nameof(DocumentModelBase.DocumentIdentifier), typeof(string)),
+                new VectorStoreKeyProperty(DocumentPropertyName.Id, typeof(Guid)),
+                new VectorStoreVectorProperty(DocumentPropertyName.Vector, typeof(ReadOnlyMemory<float>), dimensions),
+                .. DocumentModelBase.GetVectorStoreDataProperties(),
+                .. Invoice.GetVectorStoreDataProperties(),
+                .. Email.GetVectorStoreDataProperties(),
+                .. Miscellaneous.GetVectorStoreDataProperties()
             ],
         };
+    }
+
+    public static class DocumentPropertyName
+    {
+        public const string Id = "id";
+        public const string Vector = "vector";        
     }
 }

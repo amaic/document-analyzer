@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.VectorData;
 
 namespace De.Amaic.Shared.DocumentModels
 {
@@ -25,6 +26,13 @@ namespace De.Amaic.Shared.DocumentModels
         [JsonPropertyName("currency")]
         public string Currency { get; set; } = string.Empty;
 
+        public static new IEnumerable<VectorStoreDataProperty> GetVectorStoreDataProperties()
+        => [
+            new VectorStoreDataProperty(InvoicePropertyName.InvoiceDate, typeof(string)) { IsIndexed = true },
+            new VectorStoreDataProperty(InvoicePropertyName.InvoiceNumber, typeof(string)) { IsIndexed = true },
+            new VectorStoreDataProperty(InvoicePropertyName.CustomerNumber, typeof(string)) { IsIndexed = true }
+        ];
+
         public override string GetContent()
         => $"""
         This is an invoice (Number: {InvoiceNumber}, Date: {InvoiceDate:F})
@@ -37,23 +45,18 @@ namespace De.Amaic.Shared.DocumentModels
         public override Dictionary<string, object> GetPropertyValues()
         => base.GetPropertyValues().Concat(new Dictionary<string, object>
         {
-            { "Invoice_InvoiceDate", InvoiceDate },
-            { "Invoice_InvoiceNumber", InvoiceNumber },
-            { "Invoice_CustomerNumber", CustomerNumber },
-            { "Invoice_Issuer", Issuer },
-            { "Invoice_Recipient", Recipient },
-            { "Invoice_Items", Items.Select(item => new {
-                item.Position,
-                item.Description,
-                item.Quantity,
-                item.UnitPrice,
-                item.Total
-            }).ToArray() },
-            { "Invoice_NetPrice", NetPrice },
-            { "Invoice_GrossPrice", GrossPrice },
-            { "Invoice_Vat", Vat },
-            { "Invoice_Currency", Currency }
+            { InvoicePropertyName.InvoiceDate, InvoiceDate.ToString("o") },
+            { InvoicePropertyName.InvoiceNumber, InvoiceNumber },
+            { InvoicePropertyName.CustomerNumber, CustomerNumber }
         })
         .ToDictionary(x => x.Key, x => x.Value);
     }
+
+    public static class InvoicePropertyName
+    {
+        public const string InvoiceDate = "invoice_invoice_date";
+        public const string InvoiceNumber = "invoice_invoice_number";
+        public const string CustomerNumber = "invoice_customer_number";
+    }
+
 }

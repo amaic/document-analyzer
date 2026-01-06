@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.VectorData;
 
 namespace De.Amaic.Shared.DocumentModels
 {
@@ -15,5 +16,22 @@ namespace De.Amaic.Shared.DocumentModels
         {Summary}
         Keywords associated with this document are: {string.Join(", ", Keywords)}.
         """;
+
+        public static new IEnumerable<VectorStoreDataProperty> GetVectorStoreDataProperties()
+        => [
+            new VectorStoreDataProperty(MiscellaneousPropertyName.Keywords, typeof(string[])) { IsIndexed = true }
+        ];
+
+        public override Dictionary<string, object> GetPropertyValues()
+        => base.GetPropertyValues().Concat(new Dictionary<string, object>
+        {
+            { MiscellaneousPropertyName.Keywords, Keywords.ToArray() }
+        })
+        .ToDictionary(x => x.Key, x => x.Value);
+    }
+
+    public static class MiscellaneousPropertyName
+    {
+        public const string Keywords = "miscellaneous_keywords";
     }
 }

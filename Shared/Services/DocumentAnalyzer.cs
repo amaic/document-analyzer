@@ -150,9 +150,6 @@ namespace De.Amaic.Shared.Services
 
             try
             {
-                // await embeddingGeneratorService.GenerateEmbedding("/workspace/data/output/Beispielrechnung.json", cancellationToken);
-
-
                 if (appOptions.CopyInputFilesToProcessingQueue)
                 {
                     logger.LogInformation("Copying input files to processing queue.");
@@ -221,11 +218,17 @@ namespace De.Amaic.Shared.Services
 
                     logger.LogInformation("Generated combined markdown file: {file}", combinedMarkdownFilePath);
 
-                    var jsonFilePath = await informationExtractionService.ExtractInformationFromMarkdown(combinedMarkdownFilePath, appOptions.OutputDir, cancellationToken);
+                    var jsonFilePath = await informationExtractionService.ExtractInformationFromMarkdown(combinedMarkdownFilePath, appOptions.ProcessingQueueDir, cancellationToken);
 
                     logger.LogInformation("Generated JSON file: {file}", jsonFilePath);
 
                     File.Move(combinedMarkdownFilePath, Path.Combine(appOptions.OutputDir, Path.GetFileName(combinedMarkdownFilePath)), overwrite: true);
+                    
+                    await embeddingGeneratorService.GenerateEmbedding(jsonFilePath, cancellationToken);
+
+                    logger.LogInformation("Generated embedding from file: {file}", jsonFilePath);
+
+                    File.Move(jsonFilePath, Path.Combine(appOptions.OutputDir, Path.GetFileName(jsonFilePath)), overwrite: true);
                     File.Move(pdfFilePath, Path.Combine(appOptions.OutputDir, Path.GetFileName(pdfFilePath)), overwrite: true);
                 }
             }

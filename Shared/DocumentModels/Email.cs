@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.VectorData;
 
 namespace De.Amaic.Shared.DocumentModels
 {
@@ -21,17 +22,30 @@ namespace De.Amaic.Shared.DocumentModels
         Keywords associated with this email are: {string.Join(", ", Keywords)}.
         """;
 
+        public static new IEnumerable<VectorStoreDataProperty> GetVectorStoreDataProperties()
+        => [
+            new VectorStoreDataProperty(EmailPropertyName.DateTime, typeof(string)) { IsIndexed = true },
+            new VectorStoreDataProperty(EmailPropertyName.From, typeof(string)) { IsIndexed = true },
+            new VectorStoreDataProperty(EmailPropertyName.To, typeof(string)) { IsIndexed = true },
+            new VectorStoreDataProperty(EmailPropertyName.Keywords, typeof(string[])) { IsIndexed = true }
+        ];
+
         public override Dictionary<string, object> GetPropertyValues()
         => base.GetPropertyValues().Concat(new Dictionary<string, object>
         {
-            { "Email_DateTime", DateTime },
-            { "Email_From_Displayname", From.Displayname ?? "" },
-            { "Email_From_EmailAddress", From.EmailAddress },
-            { "Email_To_Displayname", To.Displayname ?? "" },
-            { "Email_To_EmailAddress", To.EmailAddress },
-            { "Email_Subject", Subject },
-            { "Email_Keywords", Keywords }
+            { EmailPropertyName.DateTime, DateTime.ToString("o") },
+            { EmailPropertyName.From, From.EmailAddress },
+            { EmailPropertyName.To, To.EmailAddress },
+            { EmailPropertyName.Keywords, Keywords.ToArray() }
         })
         .ToDictionary(x => x.Key, x => x.Value);
+    }
+
+    public static class EmailPropertyName
+    {
+        public const string DateTime = "email_datetime";
+        public const string From = "email_from";
+        public const string To = "email_to";
+        public const string Keywords = "email_keywords";
     }
 }
